@@ -109,6 +109,13 @@ if (!identical(Sys.getenv("EPIPARAM_WARMUP"), "false") &&
   message("warm-up ", if (length(files)) "done" else "skipped (headless visit failed)",
           " in ", elapsed(t1), " s")
   if (length(files)) message("preload list: ", write_preload(files), " files")
+
+  # The warm-up page registered folders that were deleted when its session
+  # ended (rmarkdown's per-build rmarkdown-performance-0.1 folder). Left in
+  # place, those stale registrations win over the ones later visits make, and
+  # their pages get 404s; drop every registration whose folder is gone.
+  rp <- shiny::resourcePaths()
+  for (p in names(rp)[!dir.exists(rp)]) shiny::removeResourcePath(p)
 }
 
 run_app("0.0.0.0", port)
