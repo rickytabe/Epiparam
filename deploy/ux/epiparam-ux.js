@@ -225,9 +225,13 @@
     return !!(t && t.value && !/no file/i.test(t.value));
   }
 
+  // empty = no content from the app; our own illustration does not count
   function isEmpty(stage) {
-    if (stage.querySelector("svg, canvas, img, table, iframe")) return false;
-    return stage.innerText.replace(/\s/g, "") === "";
+    var own = function (n) { return !n.closest(".epx-hero"); };
+    if ([].some.call(stage.querySelectorAll("svg, canvas, img, table, iframe"), own)) return false;
+    var text = "";
+    [].forEach.call(stage.children, function (c) { if (!c.classList.contains("epx-hero")) text += c.innerText || ""; });
+    return text.replace(/\s/g, "") === "";
   }
 
   // What each box will hold, by its title (or its tab's label). Every empty box
@@ -272,6 +276,7 @@
 
   function clearBox(s) {
     ["data-epx-hint", "data-epx-kind", "data-epx-ph", "data-epx-label", "data-epx-title", "data-epx-loading"].forEach(function (a) { s.removeAttribute(a); });
+    dropHero(s);
   }
 
   // a Bayesian run is under way: the app disables its Run button meanwhile
@@ -336,17 +341,45 @@
     // the largest empty box on the page carries the instruction for the next step
     pages.forEach(function (p) {
       document.querySelectorAll("#__reactivedoc__ [data-epx-hint]").forEach(function (s) {
-        if (s !== p.best && pageOf(s) === p.page) { s.removeAttribute("data-epx-hint"); s.removeAttribute("data-epx-kind"); }
+        if (s !== p.best && pageOf(s) === p.page) { s.removeAttribute("data-epx-hint"); s.removeAttribute("data-epx-kind"); dropHero(s); }
       });
-      var text = !hasFile(p.page) ? (isPhone() ? HINT_NO_DATA_PHONE : HINT_NO_DATA)
+      var noData = !hasFile(p.page);
+      var text = noData ? (isPhone() ? HINT_NO_DATA_PHONE : HINT_NO_DATA)
         : running(p.page) || hasRun(p.page) ? null
         : p.page.querySelector("[id^=run_bayes]") ? HINT_RUN : null;
       if (text && p.best && p.area > 20000) {
         p.best.setAttribute("data-epx-hint", text);
         p.best.setAttribute("data-epx-kind", text === HINT_RUN ? "run" : "upload");
-      } else if (p.best) { p.best.removeAttribute("data-epx-hint"); p.best.removeAttribute("data-epx-kind"); }
+        // before any data: the page's illustration, with the instruction under it
+        var art = noData && artFor(p.best);
+        if (art && window.EpiParamIllustrations && window.EpiParamIllustrations.mount(p.best, art, text))
+          p.best.setAttribute("data-epx-hero", "");
+        else dropHero(p.best);
+      } else if (p.best) { p.best.removeAttribute("data-epx-hint"); p.best.removeAttribute("data-epx-kind"); dropHero(p.best); }
     });
   }
+
+  // which illustration a page shows (epiparam-illustrations.js)
+  function artFor(stage) {
+    var w = stage.closest(".dashboard-page-wrapper"), id = w ? w.id : "";
+    return /incubation/.test(id) ? "incubation" : /serial/.test(id) ? "serial"
+      : /r_t$|r-t$/.test(id) ? "rt" : /k-and/.test(id) ? "k" : null;
+  }
+  function dropHero(stage) {
+    if (!stage.hasAttribute("data-epx-hero")) return;
+    stage.removeAttribute("data-epx-hero");
+    if (window.EpiParamIllustrations) window.EpiParamIllustrations.unmount(stage);
+  }
+
+  // the illustrations live in their own file, loaded beside this one
+  (function loadIllustrations() {
+    var me = document.currentScript || [].slice.call(document.scripts).filter(function (s) { return /epiparam-ux\.js/.test(s.src); })[0];
+    if (!me || !me.src) return;
+    var s = document.createElement("script");
+    s.src = me.src.replace("epiparam-ux.js", "epiparam-illustrations.js");
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
 
   // ---- count-up for headline numbers (Sample Size, Cases, Latest Rt) ----------
   function countUp(root) {

@@ -1,0 +1,152 @@
+/* EpiParam illustrations: small animated drawings of how an infection spreads,
+ * one per page, shown in the page's main box until there is data.
+ *
+ * Plain SVG; only positions, a bar's length, colours and fades change (cheap on
+ * phones). Each plays twice, then rests on its last frame; a click or tap
+ * replays it. With "reduce motion" on, the last frame shows as a still image.
+ * Used by epiparam-ux.js (window.EpiParamIllustrations.mount / .play).
+ */
+(function () {
+  "use strict";
+
+  // a person: head and shoulders, centred on (x, y); `on` = ms when it turns red
+  function person(x, y, s, cls, on) {
+    return '<g transform="translate(' + x + ',' + y + ') scale(' + s + ')">' +
+      '<circle class="' + cls + '"' + (on ? ' data-at="' + on + '"' : '') + ' cx="0" cy="-24" r="14"/>' +
+      '<path class="' + cls + '"' + (on ? ' data-at="' + on + '"' : '') + ' d="M-22 22C-22-16 22-16 22 22Z"/></g>';
+  }
+  // three short marks around a head = symptoms
+  function symptoms(x, y, s, at) {
+    return '<g class="fx" data-at="' + at + '" transform="translate(' + x + ',' + y + ') scale(' + s + ')" fill="none" stroke-width="2.4" stroke-linecap="round">' +
+      '<path class="mk" d="M-24-34q-6-6 0-12"/><path class="mk" d="M24-34q6-6 0-12"/><path class="mk" d="M-6-48q6-7 12 0"/></g>';
+  }
+  function particles(x, y, dx, at, gone) {
+    var o = "";
+    [[0, 0, 5], [0, 12, 4], [0, -8, 3.5]].forEach(function (p, i) {
+      o += '<circle class="pt" style="--dx:' + dx + 'px;transition-delay:' + (i * 0.25) + 's" data-at="' + at + '" data-gone="' + gone + '" cx="' + (x + p[0]) + '" cy="' + (y + p[1]) + '" r="' + p[2] + '"/>';
+    });
+    return o;
+  }
+  function link(x1, y1, x2, y2, at) {
+    return '<line class="ln" pathLength="1" data-at="' + at + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+  }
+  function text(x, y, t, cls, at, gone) {
+    return '<text class="' + (cls || "") + '" x="' + x + '" y="' + y + '" text-anchor="middle"' +
+      (at ? ' data-at="' + at + '"' : '') + (gone ? ' data-gone="' + gone + '"' : '') + '>' + t + '</text>';
+  }
+  function timeline(title, left, right, at, dur) {
+    return '<rect class="track" x="150" y="230" width="380" height="8" rx="4"/>' +
+      '<rect class="bar" style="--dur:' + dur + 'ms" data-at="' + at + '" x="150" y="230" width="380" height="8" rx="4"/>' +
+      '<circle class="dot" cx="150" cy="234" r="6"/><circle class="dot" cx="530" cy="234" r="6"/>' +
+      text(340, 214, title, "ttl") + text(150, 266, left) + text(530, 266, right);
+  }
+  function svg(h, label, body) {
+    return '<svg viewBox="0 0 680 ' + h + '" role="img" aria-label="' + label + '">' + body + '</svg>';
+  }
+
+  var ART = {
+    // infection, then a clock runs through the incubation period, then symptoms
+    incubation: { total: 9000, html: svg(282, "Animation of the incubation period: infection, then symptoms days later",
+      person(170, 95, 1.4, "inf") + particles(205, 90, 230, 600, 2400) +
+      person(470, 95, 1.4, "host", 6200) + symptoms(470, 95, 1.4, 6800) +
+      '<circle class="clock" cx="340" cy="150" r="13"/><line class="hand" style="--dur:3600ms" data-at="2600" x1="340" y1="150" x2="340" y2="141"/>' +
+      text(170, 180, "Infectious person") +
+      text(470, 180, "Infected, no symptoms yet", "", null, 6200) + text(470, 180, "Symptoms appear", "fx", 6400) +
+      timeline("Incubation period", "Infection", "Symptom onset", 2600, 3600)) },
+
+    // the infector's onset, transmission, the infectee's onset: onset to onset
+    serial: { total: 9000, html: svg(282, "Animation of the serial interval: from the infector's symptoms to the infectee's symptoms",
+      person(170, 95, 1.4, "inf") + symptoms(170, 95, 1.4, 500) + particles(205, 90, 230, 1500, 3200) +
+      person(470, 95, 1.4, "host", 6400) + symptoms(470, 95, 1.4, 6700) +
+      text(170, 180, "Infector shows symptoms") +
+      text(470, 180, "Infectee, infected", "", null, 6400) + text(470, 180, "Infectee shows symptoms", "fx", 6500) +
+      timeline("Serial interval", "First onset", "Second onset", 700, 5800)) },
+
+    // a transmission tree: each case infects about two more
+    rt: { total: 7000, html: svg(296, "Animation of the reproduction number: each case infects about two others",
+      link(146, 140, 312, 86, 800) + link(146, 140, 312, 194, 800) +
+      link(346, 86, 512, 52, 3000) + link(346, 86, 512, 114, 3000) +
+      link(346, 194, 512, 168, 3000) + link(346, 194, 512, 230, 3000) +
+      person(130, 140, 0.75, "inf") +
+      person(330, 86, 0.75, "host", 1700) + person(330, 194, 0.75, "host", 1700) +
+      person(530, 52, 0.75, "host", 3900) + person(530, 114, 0.75, "host", 3900) +
+      person(530, 168, 0.75, "host", 3900) + person(530, 230, 0.75, "host", 3900) +
+      text(130, 272, "1 case") + text(330, 272, "2 cases") + text(530, 272, "4 cases") +
+      text(340, 22, "Each case infects about 2 others (Rt ≈ 2)", "ttl")) },
+
+    // superspreading: most cases infect 0 or 1; one infects many
+    k: { total: 7000, html: svg(300, "Animation of superspreading: most cases infect few people, one infects many",
+      text(130, 24, "Most cases", "ttl") + text(470, 24, "A superspreader", "ttl") +
+      link(98, 78, 162, 78, 800) + link(98, 238, 162, 238, 800) +
+      person(80, 78, 0.7, "inf") + person(180, 78, 0.7, "host", 1600) +
+      person(80, 158, 0.7, "inf") + person(180, 158, 0.7, "host") +
+      person(80, 238, 0.7, "inf") + person(180, 238, 0.7, "host", 1600) +
+      link(402, 160, 548, 62, 1200) + link(402, 160, 586, 112, 1450) + link(402, 160, 598, 168, 1700) +
+      link(402, 160, 586, 224, 1950) + link(402, 160, 548, 270, 2200) + link(402, 160, 470, 268, 2450) +
+      person(380, 160, 1, "inf") +
+      person(560, 62, 0.65, "host", 2000) + person(600, 112, 0.65, "host", 2250) + person(612, 168, 0.65, "host", 2500) +
+      person(600, 224, 0.65, "host", 2750) + person(560, 270, 0.65, "host", 3000) + person(476, 278, 0.65, "host", 3250)) }
+  };
+
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // run the timeline: each [data-at] element gets .on at its time, each
+  // [data-gone] gets .gone at its time; twice, then rest on the last frame
+  function play(root) {
+    var key = root.getAttribute("data-art"), art = ART[key];
+    if (!art) return;
+    (root._timers || []).forEach(clearTimeout);
+    root._timers = [];
+    var steps = root.querySelectorAll("[data-at],[data-gone]");
+    function reset() {
+      root.classList.add("epx-il-reset");
+      steps.forEach(function (n) { n.classList.remove("on", "gone"); });
+      void root.offsetWidth;
+      root.classList.remove("epx-il-reset");
+    }
+    function run(rest) {
+      reset();
+      steps.forEach(function (n) {
+        var at = n.getAttribute("data-at"), gone = n.getAttribute("data-gone");
+        if (at) root._timers.push(setTimeout(function () { n.classList.add("on"); }, +at));
+        if (gone) root._timers.push(setTimeout(function () { n.classList.add("gone"); }, +gone));
+      });
+      if (rest) root._timers.push(setTimeout(function () { run(rest - 1); }, art.total + 1200));
+    }
+    if (REDUCED) {
+      root.classList.add("epx-il-reset");
+      steps.forEach(function (n) { if (n.getAttribute("data-at")) n.classList.add("on"); if (n.getAttribute("data-gone")) n.classList.add("gone"); });
+      return;
+    }
+    run(1);
+  }
+
+  // put the drawing for `key` into `host` (once), with an optional line under it
+  function mount(host, key, caption) {
+    if (!ART[key]) return null;
+    var box = host.querySelector(":scope > .epx-hero");
+    if (box && box.getAttribute("data-art") === key) {
+      var p = box.querySelector(".epx-hero-text");
+      if (p && p.textContent !== caption) p.textContent = caption || "";
+      return box;
+    }
+    if (box) box.remove();
+    box = document.createElement("div");
+    box.className = "epx-hero epx-il";
+    box.setAttribute("data-art", key);
+    box.title = "Replay";
+    box.innerHTML = ART[key].html + '<p class="epx-hero-text"></p>';
+    box.querySelector(".epx-hero-text").textContent = caption || "";
+    box.addEventListener("click", function () { play(box); });
+    host.appendChild(box);
+    play(box);
+    return box;
+  }
+
+  function unmount(host) {
+    var box = host.querySelector(":scope > .epx-hero");
+    if (box) { (box._timers || []).forEach(clearTimeout); box.remove(); }
+  }
+
+  window.EpiParamIllustrations = { mount: mount, unmount: unmount, play: play, has: function (k) { return !!ART[k]; } };
+})();

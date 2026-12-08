@@ -109,6 +109,13 @@
   .chart-stage[data-epx-hint]::before { width: 88% !important; padding: 14px 14px 14px 46px !important; font-size: 13px !important; background-position: 12px 50% !important; }
   .chart-stage[data-epx-ph]:not([data-epx-hint])::after { font-size: 12px; }
 
+  /* illustrations: bigger labels so they stay readable when the drawing shrinks */
+  .epx-hero { gap: 6px; padding: 10px 6px; }
+  .epx-hero svg { width: 100%; max-height: 66%; }
+  .epx-il text { font-size: 21px !important; }
+  .epx-il text.ttl { font-size: 22px !important; }
+  .epx-hero-text { font-size: 13px; padding: 0 8px; }
+
   /* no hover lift on touch screens */
   .chart-wrapper:hover { transform: none !important; }
 }

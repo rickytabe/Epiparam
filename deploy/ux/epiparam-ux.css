@@ -137,6 +137,41 @@ html.shiny-busy .chart-stage[data-epx-ph]:not([data-epx-hint])::before,
 @keyframes epx-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes epx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+/* ---- illustrations (epiparam-illustrations.js) ------------------------------ */
+.chart-stage[data-epx-hero]::before, .chart-stage[data-epx-hero]::after { display: none !important; }
+.epx-hero {
+  position: absolute; inset: 0; z-index: 6; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 14px; box-sizing: border-box;
+}
+.epx-hero svg { width: min(560px, 94%); height: auto; max-height: 72%; overflow: visible; }
+.epx-hero-text {
+  margin: 0; max-width: 460px; text-align: center; color: #475569;
+  font: 400 13.5px/1.45 Jost, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.epx-il { --il-healthy: #3B82F6; --il-infected: #EF4444; --il-bar: #2563EB; --il-muted: #94A3B8; }
+.epx-il text { fill: #475569; font: 400 13px Jost, "Segoe UI", Roboto, Arial, sans-serif; transition: opacity .4s; }
+.epx-il text.ttl { fill: #1E3A8A; font-weight: 500; font-size: 14px; }
+.epx-il .inf { fill: var(--il-infected); }
+.epx-il .host { fill: var(--il-healthy); transition: fill .6s ease; }
+.epx-il .host.on { fill: var(--il-infected); }
+.epx-il .mk { stroke: var(--il-infected); }
+.epx-il .fx { opacity: 0; transition: opacity .5s; }
+.epx-il .fx.on { opacity: 1; }
+.epx-il .gone { opacity: 0 !important; }
+.epx-il .pt { fill: var(--il-infected); opacity: 0; transform: translate(0, 0); transition: transform 1.6s ease-in-out, opacity .3s; }
+.epx-il .pt.on { opacity: 1; transform: translate(var(--dx), -6px); }
+.epx-il .track { fill: var(--il-bar); opacity: .16; }
+.epx-il .bar { fill: var(--il-bar); transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform var(--dur) linear; }
+.epx-il .bar.on { transform: scaleX(1); }
+.epx-il .dot { fill: var(--il-infected); }
+.epx-il .clock { fill: none; stroke: var(--il-muted); stroke-width: 2; }
+.epx-il .hand { stroke: var(--il-muted); stroke-width: 2; stroke-linecap: round; transform-box: view-box; transform-origin: 340px 150px; transition: transform var(--dur) linear; }
+.epx-il .hand.on { transform: rotate(720deg); }
+.epx-il .ln { stroke: var(--il-infected); stroke-width: 2; stroke-linecap: round; opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .8s ease; }
+.epx-il .ln.on { stroke-dashoffset: 0; }
+.epx-il-reset, .epx-il-reset * { transition: none !important; }
+
 /* download notice sits above the busy pill when both show */
 .epx-toast { bottom: 72px; }
 
