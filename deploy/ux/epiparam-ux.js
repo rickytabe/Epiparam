@@ -460,6 +460,23 @@
     if (rssLi && rssLi.parentNode === ul) ul.insertBefore(li, rssLi); else ul.appendChild(li);
   }
 
+  // ---- Dataset Preview is the first tab on every page ----------------------------
+  // The Bayesian pages already open on it; the others (Incubation Period,
+  // Serial Interval, Rt, k and Re) opened on a chart. Move it to the front of
+  // each lower tab box and open it, once, as soon as the dashboard is laid out.
+  function previewFirst() {
+    document.querySelectorAll("#__reactivedoc__ .nav-tabs-custom > .nav-tabs:not([data-epx-ordered])").forEach(function (ul) {
+      ul.setAttribute("data-epx-ordered", "");
+      var items = [].slice.call(ul.children);
+      var preview = items.filter(function (li) { return /dataset preview/i.test(li.textContent); })[0];
+      if (!preview || preview === items[0]) return;
+      var wasActive = items[0].classList.contains("active");
+      ul.insertBefore(preview, items[0]);
+      var link = preview.querySelector("a");
+      if (wasActive && link && window.jQuery && window.jQuery.fn.tab) window.jQuery(link).tab("show");
+    });
+  }
+
   function hook() {
     var $ = window.jQuery;
     if (!$) return setTimeout(hook, 50);
@@ -468,7 +485,8 @@
       if (SLOW_DOWNLOADS.test(this.id || "")) notifyDownload(this.id);
     });
     // panels change on upload, on runs and on page switches; a light poll is enough
-    setInterval(function () { markEmpty(); tagCards(); buildDrawer(); addSourceLink(); }, 1000);
+    setInterval(function () { previewFirst(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); }, 1000);
+    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addSourceLink(); });
 
     // motion: a result fades in when it arrives, and big numbers count up
     $(document).on("shiny:value", function (e) {
