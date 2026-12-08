@@ -82,6 +82,9 @@ warm_visit <- function(url) {
 # still building the page; the one-by-one requests then find them ready. Nginx
 # adds <script src="epiparam-preload/preload.js"> to the first page it serves.
 write_preload <- function(files, dir = file.path(tempdir(), "epiparam-preload")) {
+  # rmarkdown serves its timing files (rmarkdown-performance-*) only while a
+  # page is being built, so preloading them early just returns 404s
+  files <- files[!grepl("^rmarkdown-performance", files)]
   dir.create(dir, showWarnings = FALSE)
   js <- sprintf(paste0(
     "(function(){var f=%s,h=document.head;f.forEach(function(p){",
