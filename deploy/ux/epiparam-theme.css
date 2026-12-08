@@ -186,3 +186,10 @@ table.dataTable tbody tr:hover { background: #F5F8FF !important; }
 @media (prefers-reduced-motion: reduce) {
   .chart-wrapper, .chart-wrapper:hover, .btn-primary:hover { transition: none; transform: none; }
 }
+
+/* source code link in the top bar (added by epiparam-ux.js) */
+.epx-github .nav-link { display: inline-flex !important; align-items: center; gap: 8px; }
+.epx-github svg { display: block; transition: transform .2s; }
+.epx-github .nav-link:hover svg { transform: scale(1.12); }
+.epx-github-text { display: none; }
+@media (max-width: 767.98px) { .epx-github-text { display: inline; } }
