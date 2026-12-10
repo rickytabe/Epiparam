@@ -510,6 +510,26 @@
     });
   }
 
+  // ---- "Scientific publication" card in every sidebar ------------------------------
+  var PUBLICATION_URL = "http://onehealth.or.kr/publications.html";
+  var BOOK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
+  var EXTERNAL = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  function addPublicationCard() {
+    document.querySelectorAll("#__reactivedoc__ .section.sidebar > form, .section.sidebar > form").forEach(function (form) {
+      if (form.querySelector(".epx-pub")) return;
+      var links = form.querySelectorAll(".shiny-download-link");
+      if (!links.length) return;
+      // after the last download button's own block, so it sits right under it
+      var last = links[links.length - 1], anchor = last;
+      while (anchor.parentElement && anchor.parentElement !== form) anchor = anchor.parentElement;
+      var card = el("div", "epx-pub");
+      card.innerHTML = '<div class="epx-pub-title">' + BOOK + '<span>Scientific publication</span></div>' +
+        '<p class="epx-pub-text">Read the peer-reviewed publication describing EpiParam.</p>' +
+        '<a class="epx-pub-link" href="' + PUBLICATION_URL + '" target="_blank" rel="noopener">Read publication ' + EXTERNAL + '</a>';
+      anchor.parentNode.insertBefore(card, anchor.nextSibling);
+    });
+  }
+
   function hook() {
     var $ = window.jQuery;
     if (!$) return setTimeout(hook, 50);
@@ -518,8 +538,8 @@
       if (SLOW_DOWNLOADS.test(this.id || "")) notifyDownload(this.id);
     });
     // panels change on upload, on runs and on page switches; a light poll is enough
-    setInterval(function () { previewFirst(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); }, 1000);
-    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addSourceLink(); });
+    setInterval(function () { previewFirst(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); addPublicationCard(); }, 1000);
+    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addSourceLink(); addPublicationCard(); });
 
     // motion: a result fades in when it arrives, and big numbers count up
     $(document).on("shiny:value", function (e) {

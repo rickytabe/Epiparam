@@ -193,3 +193,18 @@ table.dataTable tbody tr:hover { background: #F5F8FF !important; }
 .epx-github .nav-link:hover svg { transform: scale(1.12); }
 .epx-github-text { display: none; }
 @media (max-width: 767.98px) { .epx-github-text { display: inline; } }
+
+/* "Scientific publication" card in the sidebar (added by epiparam-ux.js) */
+.section.sidebar .epx-pub {
+  margin: 14px 0 10px; padding: 14px 14px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16);
+  color: #fff; font-family: Jost, "Segoe UI", Roboto, Arial, sans-serif;
+}
+.epx-pub-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14.5px; }
+.epx-pub-title svg { color: #93C5FD; flex: 0 0 auto; }
+.epx-pub-text { margin: 8px 0 10px; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
+.epx-pub-link {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500;
+  color: #67E8F9 !important; text-decoration: none;
+}
+.epx-pub-link:hover { color: #A5F3FC !important; text-decoration: underline; }
