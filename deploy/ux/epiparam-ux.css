@@ -149,6 +149,21 @@ html.shiny-busy .chart-stage[data-epx-ph]:not([data-epx-hint])::before,
   margin: 0; max-width: 460px; text-align: center; color: #475569;
   font: 400 13.5px/1.45 Jost, "Segoe UI", Roboto, Arial, sans-serif;
 }
+/* "Learn" tab: the page's drawing beside a short write-up (epiparam-ux.js) */
+.epx-learn-tab a { display: inline-flex !important; align-items: center; gap: 6px; }
+.epx-learn {
+  width: 100%; height: 100%; overflow-y: auto; box-sizing: border-box; padding: 14px 20px;
+  gap: 8px 28px; align-items: center; justify-content: center; flex-wrap: wrap;
+}
+.epx-learn.active { display: flex !important; }
+.epx-learn-art { position: relative; flex: 1 1 380px; max-width: 600px; align-self: stretch; min-height: 230px; }
+.epx-learn-art .epx-hero svg { width: 100%; max-height: 94%; }
+.epx-learn-art .epx-hero-text { display: none; }
+.epx-learn-text { flex: 1 1 300px; max-width: 520px; color: #334155; font: 400 14px/1.6 Jost, "Segoe UI", Roboto, Arial, sans-serif; }
+.epx-learn-text h3 { margin: 0 0 10px; color: #1E3A8A; font: 600 17px/1.3 Jost, "Segoe UI", Roboto, Arial, sans-serif; }
+.epx-learn-text p { margin: 0 0 10px; }
+.epx-learn-text strong { color: #1E3A8A; font-weight: 600; }
+.epx-learn-text .epx-learn-tip { color: #94A3B8; font-size: 12.5px; font-style: italic; margin-bottom: 0; }
 .epx-il { --il-healthy: #3B82F6; --il-infected: #EF4444; --il-bar: #2563EB; --il-muted: #94A3B8; }
 .epx-il text { fill: #475569; font: 400 13px Jost, "Segoe UI", Roboto, Arial, sans-serif; transition: opacity .4s; }
 .epx-il text.ttl { fill: #1E3A8A; font-weight: 500; font-size: 14px; }

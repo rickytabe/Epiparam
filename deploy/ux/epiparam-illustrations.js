@@ -146,6 +146,35 @@
       person(600, 224, 0.65, "host", 2750) + person(560, 270, 0.65, "host", 3000) + person(476, 278, 0.65, "host", 3250)) }
   };
 
+  // the write-up beside each drawing in a page's "Learn" tab; plain text, one
+  // string per paragraph ([label, text] = a paragraph that starts with a bold label)
+  var LEARN = {
+    incubation: { title: "The incubation period", paras: [
+      "The incubation period is the time from infection to the first symptoms. On this page the moment of exposure is known exactly, so each case gives one incubation period: its symptom onset date minus its exposure date.",
+      ["How EpiParam estimates it", "Lognormal, Weibull and Gamma distributions are fitted to these times by maximum likelihood (MLE). The model statistics (AIC, BIC, log-likelihood) show which distribution describes the data best."],
+      ["Why it matters", "It sets how long contacts should be followed up or quarantined, and how far back to look for the source of an infection."]] },
+    incubationBayes: { title: "The incubation period, when exposure is uncertain", paras: [
+      "Often the exact moment of exposure is not known, only a window: a case may have been at an event on 20 and 21 February, without knowing when exactly they were infected. Picking the middle of the window would hide that uncertainty.",
+      ["How EpiParam estimates it", "A Bayesian model (Stan, MCMC sampling) treats each case's true exposure time as unknown and lets it lie anywhere inside that case's window, every position being equally likely beforehand. The exposure times and the incubation distribution are estimated together, so the width of each window is carried into the result."],
+      ["Reading the result", "Estimates are posterior medians with 95% credible intervals. The trace plots and the convergence check (Rhat, n_eff, divergences) show whether the sampling worked."]] },
+    serial: { title: "The serial interval", paras: [
+      "The serial interval is the time between symptom onset in an infector and symptom onset in the person they infected. It is easier to observe than the time between infections, because symptom dates are recorded and infection moments usually are not.",
+      ["How EpiParam estimates it", "Normal, Weibull, Gamma and Lognormal distributions are fitted by maximum likelihood to the intervals of all infector–infectee pairs. A serial interval can be zero or negative (the infectee falls ill first); then only the Normal distribution is fitted, as the others allow positive values only."],
+      ["Why it matters", "The serial interval is needed to estimate the reproduction number Rt from daily case counts, on the Rt page."]] },
+    serialBayes: { title: "The serial interval, when onset dates are uncertain", paras: [
+      "Symptom onset dates are not always exact: a person may only remember that they fell ill \"over the weekend\". Then both ends of the serial interval, the infector's onset and the infectee's onset, are known only as a window.",
+      ["How EpiParam estimates it", "A Bayesian model (Stan, MCMC sampling) lets each onset lie anywhere inside its window and estimates the serial interval distribution (Normal, Weibull, Gamma or Lognormal) together with them. Pairs are linked by matching each case's 'Source of infection' to the infector's ID."],
+      ["Reading the result", "Estimates are posterior medians with 95% credible intervals. The trace plots and the convergence check (Rhat, n_eff, divergences) show whether the sampling worked."]] },
+    rt: { title: "The time-varying reproduction number, Rt", paras: [
+      "Rt is the average number of people that one case infects at a given time. Above 1, each case leads to more than one new case and the epidemic grows; below 1, it shrinks.",
+      ["How EpiParam estimates it", "With the method of Cori et al. (2013), using the EpiEstim package, over sliding windows of the length you choose. Cases are counted by date of symptom onset, and the serial interval comes from the Serial Interval page or is entered by hand."],
+      ["Reading the result", "Follow how Rt moves over time, and above all when it crosses 1: that is when control measures start, or stop, working."]] },
+    k: { title: "Superspreading: the dispersion parameter k", paras: [
+      "Not every case spreads an infection equally. Many cases infect nobody, while a few infect many: these are superspreaders. The dispersion parameter k measures how uneven transmission is; the smaller k (below about 1), the more the spread depends on a few cases.",
+      ["How EpiParam estimates it", "EpiParam counts how many people each case infected and fits a negative binomial distribution to these counts. Its mean is the reproduction number, and its dispersion is k."],
+      ["Why it matters", "When k is small, finding and preventing the few superspreading events, such as crowded gatherings, controls an outbreak far more efficiently than measures spread evenly over everyone."]] }
+  };
+
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // run the timeline: each [data-at] element gets .on at its time, each
@@ -206,5 +235,6 @@
     if (box) { (box._timers || []).forEach(clearTimeout); box.remove(); }
   }
 
-  window.EpiParamIllustrations = { mount: mount, unmount: unmount, play: play, has: function (k) { return !!ART[k]; } };
+  window.EpiParamIllustrations = { mount: mount, unmount: unmount, play: play, has: function (k) { return !!ART[k]; },
+    learn: function (k) { return LEARN[k] || null; } };
 })();

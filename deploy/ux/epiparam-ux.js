@@ -350,18 +350,15 @@
       if (text && p.best && p.area > 20000) {
         p.best.setAttribute("data-epx-hint", text);
         p.best.setAttribute("data-epx-kind", text === HINT_RUN ? "run" : "upload");
-        // before any data: the page's illustration, with the instruction under it
-        var art = noData && artFor(p.best);
-        if (art && window.EpiParamIllustrations && window.EpiParamIllustrations.mount(p.best, art, text))
-          p.best.setAttribute("data-epx-hero", "");
-        else dropHero(p.best);
+        // the boxes keep only their empty state; the drawings live in the Learn tab
+        dropHero(p.best);
       } else if (p.best) { p.best.removeAttribute("data-epx-hint"); p.best.removeAttribute("data-epx-kind"); dropHero(p.best); }
     });
   }
 
   // which illustration a page shows (epiparam-illustrations.js)
-  function artFor(stage) {
-    var w = stage.closest(".dashboard-page-wrapper"), id = w ? w.id : "";
+  function artFor(node) {
+    var w = node.closest(".dashboard-page-wrapper"), id = w ? w.id : "";
     return /incubation.*bayes/.test(id) ? "incubationBayes" : /incubation/.test(id) ? "incubation"
       : /serial.*bayes/.test(id) ? "serialBayes" : /serial/.test(id) ? "serial"
       : /r_t$|r-t$/.test(id) ? "rt" : /k-and/.test(id) ? "k" : null;
@@ -511,6 +508,51 @@
     });
   }
 
+  // ---- a "Learn" tab, last in each page's lower tab box ------------------------------
+  // It holds the page's animated drawing and a short write-up of the method
+  // (both in epiparam-illustrations.js), so the result boxes stay plain.
+  var LEARN_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>';
+  function addLearnTabs() {
+    var il = window.EpiParamIllustrations;
+    if (!il || !il.learn) return;
+    document.querySelectorAll("#__reactivedoc__ .dashboard-page-wrapper").forEach(function (page) {
+      var boxes = page.querySelectorAll(".nav-tabs-custom");
+      var box = boxes[boxes.length - 1];
+      if (!box) return;
+      var ul = box.querySelector(":scope > .nav-tabs"), content = box.querySelector(":scope > .tab-content");
+      if (!ul || !content || ul.querySelector(".epx-learn-tab")) return;
+      var key = artFor(page.firstElementChild || page), info = key && il.learn(key);
+      if (!info) return;
+      var id = "epx-learn-" + page.id;
+      var li = el("li", "nav-item epx-learn-tab");
+      li.setAttribute("role", "presentation");
+      li.innerHTML = '<a role="tab" data-toggle="tab" data-bs-toggle="tab" class="nav-link" href="#' + id + '" aria-controls="' + id + '">' + LEARN_ICON + "<span>Learn</span></a>";
+      ul.appendChild(li);
+      var pane = el("div", "tab-pane fade epx-learn");
+      pane.id = id;
+      pane.setAttribute("role", "tabpanel");
+      pane.setAttribute("data-epx-art", key);
+      var art = el("div", "epx-learn-art"), body = el("div", "epx-learn-text");
+      var h = el("h3"); h.textContent = info.title; body.appendChild(h);
+      info.paras.forEach(function (p) {
+        var para = el("p");
+        if (Array.isArray(p)) { var b = el("strong"); b.textContent = p[0] + ". "; para.appendChild(b); para.appendChild(document.createTextNode(p[1])); }
+        else para.textContent = p;
+        body.appendChild(para);
+      });
+      var tip = el("p", "epx-learn-tip"); tip.textContent = "Click the drawing to replay it."; body.appendChild(tip);
+      pane.appendChild(art); pane.appendChild(body);
+      content.appendChild(pane);
+    });
+  }
+  // the drawing plays each time its Learn tab opens
+  function showLearn(pane) {
+    var il = window.EpiParamIllustrations, host = pane.querySelector(".epx-learn-art");
+    if (!il || !host) return;
+    var box = host.querySelector(":scope > .epx-hero");
+    if (box) il.play(box); else il.mount(host, pane.getAttribute("data-epx-art"), "");
+  }
+
   // ---- "Scientific publication" card in every sidebar ------------------------------
   var PUBLICATION_URL = "http://onehealth.or.kr/publications.html";
   var BOOK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
@@ -539,8 +581,12 @@
       if (SLOW_DOWNLOADS.test(this.id || "")) notifyDownload(this.id);
     });
     // panels change on upload, on runs and on page switches; a light poll is enough
-    setInterval(function () { previewFirst(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); addPublicationCard(); }, 1000);
-    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addSourceLink(); addPublicationCard(); });
+    setInterval(function () { previewFirst(); addLearnTabs(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); addPublicationCard(); }, 1000);
+    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addLearnTabs(); addSourceLink(); addPublicationCard(); });
+    $(document).on("shown.bs.tab", ".epx-learn-tab a", function () {
+      var pane = document.getElementById((this.getAttribute("href") || "").slice(1));
+      if (pane) showLearn(pane);
+    });
 
     // motion: a result fades in when it arrives, and big numbers count up
     $(document).on("shiny:value", function (e) {

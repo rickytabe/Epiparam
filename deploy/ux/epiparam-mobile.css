@@ -116,6 +116,11 @@
   .epx-il text.ttl { font-size: 22px !important; }
   .epx-il text.sub { font-size: 18px !important; }
   .epx-hero-text { font-size: 13px; padding: 0 8px; }
+  /* Learn tab: drawing on top, write-up under it, the whole tab scrolls */
+  .epx-learn { padding: 10px 12px; align-items: stretch; }
+  .epx-learn-art { flex: 0 0 190px; min-height: 190px; max-width: none; }
+  .epx-learn-art .epx-hero svg { max-height: 100%; }
+  .epx-learn-text { flex: 1 1 100%; font-size: 14.5px; }
 
   /* no hover lift on touch screens */
   .chart-wrapper:hover { transform: none !important; }
