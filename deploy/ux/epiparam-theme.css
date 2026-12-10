@@ -53,13 +53,16 @@ body { color: var(--ep-ink); }
   background: linear-gradient(180deg, var(--ep-blue-900) 0%, var(--ep-blue-950) 100%) !important;
   border-right: 0 !important; box-shadow: 4px 0 20px rgba(10, 26, 63, .12);
 }
-/* sidebar = 20% of the window on tablets and desktops (flexdashboard sets a
+/* sidebar = 15% of the window (at least 180px) on tablets and desktops (flexdashboard sets a
    fixed 220px inline, and pads the page by the same amount); phones keep the
    slide-in panel from epiparam-mobile.css */
 @media (min-width: 768px) {
-  .section.sidebar { width: max(220px, 20vw) !important; }
-  .section.level1:has(> .section.sidebar) { padding-left: max(220px, 20vw) !important; }
+  .section.sidebar { width: max(180px, 15vw) !important; }
+  .section.level1:has(> .section.sidebar) { padding-left: max(180px, 15vw) !important; }
 }
+/* the One Health Lab logo is 210px wide; shrink it to fit a narrower sidebar */
+.section.sidebar .shiny-image-output { max-width: 100%; }
+.section.sidebar .shiny-image-output img { max-width: 100% !important; height: auto !important; }
 .section.sidebar .form-control, .section.sidebar .selectize-input, .section.sidebar select {
   border-radius: 10px !important; border: 1px solid rgba(255, 255, 255, .18) !important;
   box-shadow: none !important; transition: border-color .2s, box-shadow .2s;
