@@ -53,12 +53,12 @@ body { color: var(--ep-ink); }
   background: linear-gradient(180deg, var(--ep-blue-900) 0%, var(--ep-blue-950) 100%) !important;
   border-right: 0 !important; box-shadow: 4px 0 20px rgba(10, 26, 63, .12);
 }
-/* sidebar = 30% of the window on tablets and desktops (flexdashboard sets a
+/* sidebar = 20% of the window on tablets and desktops (flexdashboard sets a
    fixed 220px inline, and pads the page by the same amount); phones keep the
    slide-in panel from epiparam-mobile.css */
 @media (min-width: 768px) {
-  .section.sidebar { width: 30vw !important; }
-  .section.level1:has(> .section.sidebar) { padding-left: 30vw !important; }
+  .section.sidebar { width: max(220px, 20vw) !important; }
+  .section.level1:has(> .section.sidebar) { padding-left: max(220px, 20vw) !important; }
 }
 .section.sidebar .form-control, .section.sidebar .selectize-input, .section.sidebar select {
   border-radius: 10px !important; border: 1px solid rgba(255, 255, 255, .18) !important;
