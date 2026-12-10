@@ -178,7 +178,7 @@ html.shiny-busy .chart-stage[data-epx-ph]:not([data-epx-hint])::before,
 .epx-il .probe.on { opacity: .9; animation: epx-probe 1.6s ease-in-out infinite alternate; }
 @keyframes epx-probe { from { transform: translateX(0); } to { transform: translateX(96px); } }
 .epx-il .cand { fill: var(--il-infected); }
-.epx-il .bar.soft { opacity: .7; }
+.epx-il .ln.mg { stroke: var(--il-bar); stroke-width: 3; opacity: .75; }
 .epx-il-reset, .epx-il-reset * { transition: none !important; }
 
 /* download notice sits above the busy pill when both show */

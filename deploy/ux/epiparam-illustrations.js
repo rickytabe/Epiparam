@@ -69,9 +69,12 @@
       '<circle class="cand fx" data-at="2500" cx="165" cy="232" r="4"/>' +
       '<circle class="cand fx" data-at="2650" cx="210" cy="242" r="4"/>' +
       '<circle class="cand fx" data-at="2800" cx="255" cy="252" r="4"/>' +
-      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="165" y="230.5" width="365" height="3" rx="1.5"/>' +
-      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="210" y="240.5" width="320" height="3" rx="1.5"/>' +
-      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="255" y="250.5" width="275" height="3" rx="1.5"/>' +
+      // the possible exposure times converge where the window ends, then one
+      // incubation period runs on to symptom onset
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="165" y1="232" x2="280" y2="242"/>' +
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="210" y1="242" x2="280" y2="242"/>' +
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="255" y1="252" x2="280" y2="242"/>' +
+      '<rect class="bar" style="--dur:2600ms" data-at="3800" x="280" y="238" width="250" height="8" rx="4"/>' +
       '<circle class="dot" cx="530" cy="242" r="6"/>' +
       text(340, 212, "Incubation period, exposure time uncertain", "ttl", null, 7600) +
       text(340, 212, "Every possible exposure time is weighed", "ttl fx", 7800) +
