@@ -54,6 +54,30 @@
       text(470, 180, "Infected, no symptoms yet", "", null, 6200) + text(470, 180, "Symptoms appear", "fx", 6400) +
       timeline("Incubation period", "Infection", "Symptom onset", 2600, 3600)) },
 
+    // the Bayesian version: the exposure time is not known exactly, only a
+    // window (e.g. 20 or 21 February). The model tries every time inside it,
+    // so several possible incubation periods run to the same symptom onset.
+    incubationBayes: { total: 10000, html: svg(320, "Animation of the Bayesian incubation period: the exposure time is only known to lie in a window, so every possible time in it is weighed",
+      person(170, 95, 1.4, "inf") + particles(205, 90, 230, 600, 2400) +
+      person(470, 95, 1.4, "host", 6400) + symptoms(470, 95, 1.4, 7000) +
+      '<circle class="clock" cx="340" cy="150" r="13"/><line class="hand" style="--dur:3400ms" data-at="3000" x1="340" y1="150" x2="340" y2="141"/>' +
+      text(170, 180, "Infectious person") +
+      text(470, 180, "Infected, no symptoms yet", "", null, 6400) + text(470, 180, "Symptoms appear", "fx", 6600) +
+      '<rect class="track" x="150" y="239" width="380" height="6" rx="3"/>' +
+      '<rect class="win fx" data-at="300" x="148" y="223" width="124" height="38" rx="10"/>' +
+      '<circle class="probe" data-at="900" data-gone="2500" cx="162" cy="242" r="6"/>' +
+      '<circle class="cand fx" data-at="2500" cx="165" cy="232" r="4"/>' +
+      '<circle class="cand fx" data-at="2650" cx="210" cy="242" r="4"/>' +
+      '<circle class="cand fx" data-at="2800" cx="255" cy="252" r="4"/>' +
+      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="165" y="230.5" width="365" height="3" rx="1.5"/>' +
+      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="210" y="240.5" width="320" height="3" rx="1.5"/>' +
+      '<rect class="bar soft" style="--dur:3400ms" data-at="3000" x="255" y="250.5" width="275" height="3" rx="1.5"/>' +
+      '<circle class="dot" cx="530" cy="242" r="6"/>' +
+      text(340, 212, "Incubation period, exposure time uncertain", "ttl", null, 7600) +
+      text(340, 212, "Every possible exposure time is weighed", "ttl fx", 7800) +
+      text(210, 288, "Exposure window") + text(210, 312, "exact time unknown", "sub") +
+      text(530, 288, "Symptom onset")) },
+
     // the infector's onset, transmission, the infectee's onset: onset to onset
     serial: { total: 9000, html: svg(282, "Animation of the serial interval: from the infector's symptoms to the infectee's symptoms",
       person(170, 95, 1.4, "inf") + symptoms(170, 95, 1.4, 500) + particles(205, 90, 230, 1500, 3200) +
