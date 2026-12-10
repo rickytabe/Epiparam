@@ -89,6 +89,37 @@
       text(470, 180, "Infectee, infected", "", null, 6400) + text(470, 180, "Infectee shows symptoms", "fx", 6500) +
       timeline("Serial interval", "First onset", "Second onset", 700, 5800)) },
 
+    // the Bayesian version: neither onset is known exactly, only a window for
+    // each. The possible first onsets merge into one serial interval, which
+    // then fans out to the possible second onsets.
+    serialBayes: { total: 10500, html: svg(320, "Animation of the Bayesian serial interval: both symptom onsets are only known to lie in a window, so every possible pair of times is weighed",
+      person(170, 95, 1.4, "inf") + symptoms(170, 95, 1.4, 500) + particles(205, 90, 230, 1500, 3200) +
+      person(470, 95, 1.4, "host", 6400) + symptoms(470, 95, 1.4, 6700) +
+      '<circle class="clock" cx="340" cy="150" r="13"/><line class="hand" style="--dur:3400ms" data-at="3000" x1="340" y1="150" x2="340" y2="141"/>' +
+      text(170, 180, "Infector shows symptoms") +
+      text(470, 180, "Infectee, infected", "", null, 6400) + text(470, 180, "Infectee shows symptoms", "fx", 6500) +
+      '<rect class="track" x="150" y="239" width="380" height="6" rx="3"/>' +
+      '<rect class="win fx" data-at="300" x="148" y="223" width="124" height="38" rx="10"/>' +
+      '<rect class="win fx" data-at="300" x="408" y="223" width="124" height="38" rx="10"/>' +
+      '<circle class="probe" data-at="900" data-gone="2500" cx="162" cy="242" r="6"/>' +
+      '<circle class="cand fx" data-at="2500" cx="165" cy="232" r="4"/>' +
+      '<circle class="cand fx" data-at="2650" cx="210" cy="242" r="4"/>' +
+      '<circle class="cand fx" data-at="2800" cx="255" cy="252" r="4"/>' +
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="165" y1="232" x2="280" y2="242"/>' +
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="210" y1="242" x2="280" y2="242"/>' +
+      '<line class="ln mg" pathLength="1" data-at="3000" x1="255" y1="252" x2="280" y2="242"/>' +
+      '<rect class="bar" style="--dur:1600ms" data-at="3800" x="280" y="238" width="120" height="8" rx="4"/>' +
+      '<line class="ln mg" pathLength="1" data-at="5400" x1="400" y1="242" x2="425" y2="232"/>' +
+      '<line class="ln mg" pathLength="1" data-at="5400" x1="400" y1="242" x2="470" y2="242"/>' +
+      '<line class="ln mg" pathLength="1" data-at="5400" x1="400" y1="242" x2="515" y2="252"/>' +
+      '<circle class="cand fx" data-at="6000" cx="425" cy="232" r="4"/>' +
+      '<circle class="cand fx" data-at="6150" cx="470" cy="242" r="4"/>' +
+      '<circle class="cand fx" data-at="6300" cx="515" cy="252" r="4"/>' +
+      text(340, 212, "Serial interval, both onset times uncertain", "ttl", null, 7600) +
+      text(340, 212, "Every possible pair of onset times is weighed", "ttl fx", 7800) +
+      text(210, 288, "First onset window") + text(210, 312, "exact time unknown", "sub") +
+      text(470, 288, "Second onset window") + text(470, 312, "exact time unknown", "sub")) },
+
     // a transmission tree: each case infects about two more
     rt: { total: 7000, html: svg(296, "Animation of the reproduction number: each case infects about two others",
       link(146, 140, 312, 86, 800) + link(146, 140, 312, 194, 800) +

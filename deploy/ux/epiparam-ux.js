@@ -362,7 +362,8 @@
   // which illustration a page shows (epiparam-illustrations.js)
   function artFor(stage) {
     var w = stage.closest(".dashboard-page-wrapper"), id = w ? w.id : "";
-    return /incubation.*bayes/.test(id) ? "incubationBayes" : /incubation/.test(id) ? "incubation" : /serial/.test(id) ? "serial"
+    return /incubation.*bayes/.test(id) ? "incubationBayes" : /incubation/.test(id) ? "incubation"
+      : /serial.*bayes/.test(id) ? "serialBayes" : /serial/.test(id) ? "serial"
       : /r_t$|r-t$/.test(id) ? "rt" : /k-and/.test(id) ? "k" : null;
   }
   function dropHero(stage) {
