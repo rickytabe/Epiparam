@@ -1410,7 +1410,7 @@ output$downloadUserManual <- downloadHandler(
 
 ```
 
-Incubation Period (MLE) {data-orientation=rows}
+Incubation Period (MLE) {#incubation-period data-orientation=rows}
 ==========================================
 
 Sidebar {.sidebar}
@@ -2513,7 +2513,7 @@ renderUI({
 
 ```
 
-Serial Interval (MLE) {data-orientation=rows}
+Serial Interval (MLE) {#serial-interval data-orientation=rows} 
 =========================================
 
 Sidebar {.sidebar}
