@@ -12,6 +12,7 @@
  */
 (function () {
   "use strict";
+  var ME = document.currentScript || [].slice.call(document.scripts).filter(function (s) { return /epiparam-ux\.js/.test(s.src); })[0];
 
   // ---- phones: keep flexdashboard's desktop layout ---------------------------
   // Below 768 px flexdashboard switches to its own phone layout, which breaks
@@ -33,6 +34,12 @@
     };
   }
   function isPhone() { return !!(realMatchMedia && realMatchMedia("(max-width: 767.98px)").matches); }
+
+  // ---- languages (epiparam-i18n.js, words in translations.csv) ---------------------
+  // T: the text in the visitor's language; SRC: the English text behind an element,
+  // which is what the code below recognises boxes and pages by.
+  function T(s) { var i = window.EpiParamI18n; return i ? i.t(s) : s; }
+  function SRC(n) { var i = window.EpiParamI18n; return n ? (i ? i.source(n) : n.textContent) : ""; }
 
   var LOADER = [
     "Starting your EpiParam session…",
@@ -135,7 +142,7 @@
     var a = document.querySelector(".navbar a.nav-link.active, .navbar li.active > a");
     var h = ((a && a.getAttribute("href")) || location.hash || "").toLowerCase();
     var progress = document.querySelector(".shiny-progress-notification");
-    var ptext = progress ? progress.textContent.toLowerCase() : "";
+    var ptext = progress ? SRC(progress).toLowerCase() : "";
     if (/bayes/.test(ptext)) {
       if (/extract/.test(ptext)) return "bayes-extract";
       if (/sampling/.test(ptext)) return "bayes-sampling";
@@ -257,10 +264,10 @@
   function boxLabel(stage) {
     var w = stage.closest(".chart-wrapper");
     var t = w && w.querySelector(".chart-title");
-    if (t && t.textContent.trim()) return t.textContent.trim();
+    if (t && SRC(t).trim()) return SRC(t).trim();
     var pane = stage.closest(".tab-pane");
     var a = pane && pane.id && document.querySelector('a[href="#' + pane.id + '"]');
-    return a ? a.textContent.trim() : "";
+    return a ? SRC(a).trim() : "";
   }
 
   function boxKind(stage, label) {
@@ -287,7 +294,7 @@
 
   function markNotes() {
     document.querySelectorAll(".section.sidebar span.value-output:not(.epx-note)").forEach(function (n) {
-      if (/^\s*note\s*:/i.test(n.textContent) && !n.querySelector("a, button")) n.classList.add("epx-note");
+      if (/^\s*note\s*:/i.test(SRC(n)) && !n.querySelector("a, button")) n.classList.add("epx-note");
     });
   }
 
@@ -330,7 +337,7 @@
         : page.querySelector("[id^=run_bayes]") ? "Appears after you run the model"
         : "Being calculated…";
       s.setAttribute("data-epx-ph", box.kind);
-      s.setAttribute("data-epx-label", box.text + "\n" + state);
+      s.setAttribute("data-epx-label", T(box.text) + "\n" + T(state));
       // loading a view that already has results: shimmer, as while computing
       if (ran) s.setAttribute("data-epx-loading", ""); else s.removeAttribute("data-epx-loading");
       var r = s.getBoundingClientRect();
@@ -348,7 +355,7 @@
         : running(p.page) || hasRun(p.page) ? null
         : p.page.querySelector("[id^=run_bayes]") ? HINT_RUN : null;
       if (text && p.best && p.area > 20000) {
-        p.best.setAttribute("data-epx-hint", text);
+        p.best.setAttribute("data-epx-hint", T(text));
         p.best.setAttribute("data-epx-kind", text === HINT_RUN ? "run" : "upload");
         // the boxes keep only their empty state; the drawings live in the Learn tab
         dropHero(p.best);
@@ -369,14 +376,15 @@
     if (window.EpiParamIllustrations) window.EpiParamIllustrations.unmount(stage);
   }
 
-  // the illustrations live in their own file, loaded beside this one
+  // the illustrations and the languages live in their own files, loaded beside this one
   (function loadIllustrations() {
-    var me = document.currentScript || [].slice.call(document.scripts).filter(function (s) { return /epiparam-ux\.js/.test(s.src); })[0];
-    if (!me || !me.src) return;
-    var s = document.createElement("script");
-    s.src = me.src.replace("epiparam-ux.js", "epiparam-illustrations.js");
-    s.defer = true;
-    document.head.appendChild(s);
+    if (!ME || !ME.src) return;
+    ["epiparam-i18n.js", "epiparam-illustrations.js"].forEach(function (f) {
+      var s = document.createElement("script");
+      s.src = ME.src.replace("epiparam-ux.js", f);
+      s.async = false;
+      document.head.appendChild(s);
+    });
   })();
 
   // ---- count-up for headline numbers (Sample Size, Cases, Latest Rt) ----------
@@ -411,9 +419,9 @@
       toast.appendChild(el("span", "epx-pill-time"));
       document.body.appendChild(toast);
     }
-    var what = /pdf/.test(id) ? "PDF" : "image";
-    toast.children[1].textContent = "Preparing a high-resolution " + what +
-      "… your download starts by itself, usually within 10–20 s";
+    toast.children[1].textContent = /pdf/.test(id)
+      ? "Preparing a high-resolution PDF… your download starts by itself, usually within 10–20 s"
+      : "Preparing a high-resolution image… your download starts by itself, usually within 10–20 s";
     toast.children[2].textContent = "";
     toast.classList.add("epx-on");
     var t0 = Date.now();
@@ -499,7 +507,7 @@
     document.querySelectorAll("#__reactivedoc__ .nav-tabs-custom > .nav-tabs:not([data-epx-ordered])").forEach(function (ul) {
       ul.setAttribute("data-epx-ordered", "");
       var items = [].slice.call(ul.children);
-      var preview = items.filter(function (li) { return /dataset preview/i.test(li.textContent); })[0];
+      var preview = items.filter(function (li) { return /dataset preview/i.test(SRC(li)); })[0];
       if (!preview || preview === items[0]) return;
       var wasActive = items[0].classList.contains("active");
       ul.insertBefore(preview, items[0]);
@@ -536,7 +544,7 @@
       var h = el("h3"); h.textContent = info.title; body.appendChild(h);
       info.paras.forEach(function (p) {
         var para = el("p");
-        if (Array.isArray(p)) { var b = el("strong"); b.textContent = p[0] + ". "; para.appendChild(b); para.appendChild(document.createTextNode(p[1])); }
+        if (Array.isArray(p)) { var b = el("strong"); b.textContent = p[0]; para.appendChild(b); para.appendChild(document.createTextNode(". ")); para.appendChild(el("span", null, p[1])); }
         else para.textContent = p;
         body.appendChild(para);
       });
@@ -577,6 +585,8 @@
     var $ = window.jQuery;
     if (!$) return setTimeout(hook, 50);
     $(document).on("shiny:busy", onBusy).on("shiny:idle", onIdle);
+    // a new language: the empty boxes' lines are attributes, so write them again
+    $(document).on("epx:lang", function () { markEmpty(); });
     $(document).on("click", "a.shiny-download-link", function () {
       if (SLOW_DOWNLOADS.test(this.id || "")) notifyDownload(this.id);
     });

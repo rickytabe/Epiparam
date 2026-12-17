@@ -1,0 +1,215 @@
+﻿english,french,korean,where
+Incubation Period (MLE),Période d'incubation (MLE),잠복기 (MLE),Top bar
+Incubation Period (Bayesian),Période d'incubation (bayésien),잠복기 (베이지안),Top bar
+Serial Interval (MLE),Intervalle sériel (MLE),발병 간격 (MLE),Top bar
+Serial Interval (Bayesian),Intervalle sériel (bayésien),발병 간격 (베이지안),Top bar
+and,et,및,Top bar
+Source code,Code source,소스 코드,Top bar
+Source code on GitHub,Code source sur GitHub,GitHub 소스 코드,Top bar
+Choose CSV File,Choisir un fichier CSV,CSV 파일 선택,Sidebar
+Browse...,Parcourir…,찾아보기…,Sidebar
+No file selected,Aucun fichier sélectionné,선택된 파일 없음,Sidebar
+Upload complete,Envoi terminé,업로드 완료,Sidebar
+Sex,Sexe,성별,Sidebar
+All,Tous,전체,Sidebar
+Male,Homme,남성,Sidebar
+Female,Femme,여성,Sidebar
+Age Group,Tranche d'âge,연령대,Sidebar
+Distribution Model,Modèle de distribution,분포 모형,Sidebar
+Distribution Model:,Modèle de distribution :,분포 모형:,Sidebar
+Lognormal,Log-normale,로그정규,Sidebar
+Weibull,Weibull,와이블,Sidebar
+Gamma,Gamma,감마,Sidebar
+Normal,Normale,정규,Sidebar
+ALL,Tous les modèles,모든 모형,Sidebar
+Comparison View:,Affichage de la comparaison :,비교 보기:,Sidebar
+Side-by-Side,Côte à côte,나란히 보기,Sidebar
+Overlaid,Superposé,겹쳐 보기,Sidebar
+Download Mock Data,Télécharger les données d'exemple,예시 데이터 다운로드,Sidebar
+Download User Manual,Télécharger le manuel d'utilisation,사용자 설명서 다운로드,Sidebar
+Iterations (Max 4000),Itérations (max. 4000),반복 횟수 (최대 4000),Sidebar
+Prior specification,Lois a priori,사전분포 설정,Sidebar
+Use EpiParam default priors,Lois a priori par défaut d'EpiParam,EpiParam 기본 사전분포 사용,Sidebar
+Specify custom priors,Définir mes propres lois a priori,사전분포 직접 지정,Sidebar
+Mean (μ): Normal,Moyenne (μ) : normale,평균 (μ): 정규분포,Sidebar
+SD (σ): Half-Normal,Écart-type (σ) : demi-normale,표준편차 (σ): 반정규분포,Sidebar
+Meanlog (μlog): Normal,Moyenne log (μlog) : normale,로그 평균 (μlog): 정규분포,Sidebar
+SDlog (σlog): Half-Normal,Écart-type log (σlog) : demi-normale,로그 표준편차 (σlog): 반정규분포,Sidebar
+Shape (α): Lognormal,Forme (α) : log-normale,형상 (α): 로그정규분포,Sidebar
+Rate (β): Lognormal,Taux (β) : log-normale,비율 (β): 로그정규분포,Sidebar
+Shape (k): Lognormal,Forme (k) : log-normale,형상 (k): 로그정규분포,Sidebar
+Scale (λ): Lognormal,Échelle (λ) : log-normale,척도 (λ): 로그정규분포,Sidebar
+mean,moyenne,평균,Sidebar
+sd,écart-type,표준편차,Sidebar
+scale,échelle,척도,Sidebar
+Run Bayesian Model,Lancer le modèle bayésien,베이지안 모형 실행,Sidebar
+Incidence Data,Données d'incidence,발생 데이터,Sidebar
+Upload a file,Importer un fichier,파일 업로드,Sidebar
+File loaded on the Incubation Period tab,Fichier chargé dans l'onglet Période d'incubation,잠복기 탭에서 불러온 파일,Sidebar
+File loaded on the Serial Interval tab,Fichier chargé dans l'onglet Intervalle sériel,발병 간격 탭에서 불러온 파일,Sidebar
+Serial Interval,Intervalle sériel,발병 간격,Sidebar
+Estimated on the Serial Interval tab,Estimé dans l'onglet Intervalle sériel,발병 간격 탭에서 추정한 값,Sidebar
+Enter the mean and SD,Saisir la moyenne et l'écart-type,평균과 표준편차 직접 입력,Sidebar
+Mean Serial Interval (days),Intervalle sériel moyen (jours),평균 발병 간격 (일),Sidebar
+SD of Serial Interval (days),Écart-type de l'intervalle sériel (jours),발병 간격의 표준편차 (일),Sidebar
+Sliding Window (days),Fenêtre glissante (jours),이동 구간 (일),Sidebar
+Select cluster:,Choisir un cluster :,클러스터 선택:,Sidebar
+Note: The Incubation Period is estimated using Maximum Likelihood Estimation (MLE).,Remarque : la période d'incubation est estimée par la méthode du maximum de vraisemblance (MLE).,참고: 잠복기는 최대우도추정법(MLE)으로 추정합니다.,Sidebar notes
+"Note: This model uses Bayesian MCMC (rstan). Sampling usually takes under a minute. The first time EpiParam runs on a computer, the models are compiled once, in the background from the moment the app opens (one to three minutes each). The random seed is fixed, so the same data and settings always give the same result.","Remarque : ce modèle utilise l'inférence bayésienne par MCMC (rstan). L'échantillonnage prend en général moins d'une minute. La première fois qu'EpiParam est utilisé sur un ordinateur, les modèles sont compilés une seule fois, en arrière-plan dès l'ouverture de l'application (une à trois minutes chacun). La graine aléatoire est fixée : les mêmes données et les mêmes réglages donnent toujours le même résultat.","참고: 이 모형은 베이지안 MCMC(rstan)를 사용합니다. 표본 추출은 보통 1분 안에 끝납니다. 컴퓨터에서 EpiParam을 처음 실행하면, 앱이 열리는 순간부터 백그라운드에서 모형을 한 번 컴파일합니다(모형당 1~3분). 난수 시드가 고정되어 있어 같은 데이터와 설정에서는 항상 같은 결과가 나옵니다.",Sidebar notes
+"Note: every model is fitted to the serial intervals as they are, with no shift. The Weibull, Gamma and Lognormal distributions are defined only for positive values, so if any serial interval in the data is zero or negative only the Normal model is fitted.","Remarque : chaque modèle est ajusté aux intervalles sériels tels quels, sans décalage. Les lois de Weibull, gamma et log-normale ne sont définies que pour des valeurs positives : si un intervalle sériel des données est nul ou négatif, seul le modèle normal est ajusté.","참고: 모든 모형은 발병 간격을 이동(shift) 없이 그대로 적합합니다. 와이블, 감마, 로그정규 분포는 양수 값에서만 정의되므로, 데이터에 0 또는 음수인 발병 간격이 있으면 정규 모형만 적합합니다.",Sidebar notes
+"Note: This model estimates Serial Interval by linking Infectors to Infectees. Ensure 'Source of infection' IDs match 'id'. The random seed is fixed, so the same data and settings always give the same result.",Remarque : ce modèle estime l'intervalle sériel en reliant les cas infectants aux cas infectés. Vérifiez que les identifiants de la colonne 'Source of infection' correspondent à la colonne 'id'. La graine aléatoire est fixée : les mêmes données et les mêmes réglages donnent toujours le même résultat.,참고: 이 모형은 감염원과 피감염자를 연결하여 발병 간격을 추정합니다. 'Source of infection' 열의 ID가 'id' 열과 일치하는지 확인하세요. 난수 시드가 고정되어 있어 같은 데이터와 설정에서는 항상 같은 결과가 나옵니다.,Sidebar notes
+"Note: Rt is estimated with the method of Cori et al. (2013), using the EpiEstim package, over sliding windows of the length set above. Incidence is counted by date of onset. The serial interval is taken from the Serial Interval tab or entered by hand; the manual defaults of 12.0 and 5.2 days suit the mock data.","Remarque : Rt est estimé par la méthode de Cori et al. (2013), avec le package EpiEstim, sur des fenêtres glissantes de la longueur choisie ci-dessus. L'incidence est comptée par date de début des symptômes. L'intervalle sériel provient de l'onglet Intervalle sériel ou est saisi à la main ; les valeurs par défaut de 12,0 et 5,2 jours conviennent aux données d'exemple.","참고: Rt는 EpiEstim 패키지를 사용해 Cori 등(2013)의 방법으로, 위에서 정한 길이의 이동 구간마다 추정합니다. 발생 건수는 증상 발현일 기준으로 셉니다. 발병 간격은 발병 간격 탭에서 가져오거나 직접 입력하며, 직접 입력의 기본값 12.0일과 5.2일은 예시 데이터에 맞춘 값입니다.",Sidebar notes
+Note: Superspreading event is an event in which an infectious disease is spread much more than usual. Superspreader: An unusually contagious individual infected with a disease. The superspreading potential is estimated through the R₀ (Basic Reproduction number) and Kappa (variation in individual infectiousness).,Remarque : un événement de supercontamination est un événement au cours duquel une maladie infectieuse se transmet beaucoup plus que d'habitude. Supercontaminateur : personne infectée exceptionnellement contagieuse. Le potentiel de supercontamination est estimé à partir de R₀ (nombre de reproduction de base) et de kappa (variation de la contagiosité individuelle).,참고: 슈퍼전파 사건은 감염병이 평소보다 훨씬 많이 퍼지는 사건입니다. 슈퍼전파자: 감염병에 걸린 사람 가운데 유난히 전염력이 강한 사람. 슈퍼전파 가능성은 R₀(기초감염재생산수)와 카파(개인별 전염력의 차이)로 추정합니다.,Sidebar notes
+Sample Size,Taille de l'échantillon,표본 크기,Box titles and tabs
+Model Fit Statistics,Qualité d'ajustement des modèles,모형 적합도 통계,Box titles and tabs
+Model Parameters,Paramètres du modèle,모형 모수,Box titles and tabs
+Model Statistics (Median & 95% CrI),Statistiques du modèle (médiane et IC crédible à 95 %),모형 통계 (중앙값 및 95% 신용구간),Box titles and tabs
+Dataset Preview,Aperçu des données,데이터 미리보기,Box titles and tabs
+Distribution Plots,Graphiques des distributions,분포 그래프,Box titles and tabs
+Posterior Distribution (Median Fit),Distribution a posteriori (médiane),사후분포 (중앙값 적합),Box titles and tabs
+Trace Plot (Convergence Check),Tracé des chaînes (convergence),추적 그래프 (수렴 확인),Box titles and tabs
+"Convergence (Rhat, n_eff, divergences)","Convergence (Rhat, n_eff, divergences)","수렴 (Rhat, n_eff, 발산)",Box titles and tabs
+Cases,Cas,사례 수,Box titles and tabs
+Latest Rt,Dernier Rt,최근 Rt,Box titles and tabs
+Rt Over Time,Rt au cours du temps,시간에 따른 Rt,Box titles and tabs
+Incidence,Incidence,발생 추이,Box titles and tabs
+Serial Interval Distribution,Distribution de l'intervalle sériel,발병 간격 분포,Box titles and tabs
+Estimates,Estimations,추정값,Box titles and tabs
+Confidence Interval,Intervalle de confiance,신뢰구간,Box titles and tabs
+Histogram,Histogramme,히스토그램,Box titles and tabs
+Transmission relationship,Relations de transmission,전파 관계,Box titles and tabs
+Transmission Networks,Réseaux de transmission,전파 네트워크,Box titles and tabs
+Learn,Comprendre,알아보기,Box titles and tabs
+Show,Afficher,한 번에,Tables (controls)
+entries,lignes,개씩 보기,Tables (controls)
+Search:,Rechercher :,검색:,Tables (controls)
+Previous,Précédent,이전,Tables (controls)
+Next,Suivant,다음,Tables (controls)
+Starting your EpiParam session…,Démarrage de votre session EpiParam…,EpiParam 세션을 시작하는 중…,Loading screen
+Loading the R analysis engine…,Chargement du moteur d'analyse R…,R 분석 엔진을 불러오는 중…,Loading screen
+Preparing the six analysis pages…,Préparation des six pages d'analyse…,6개의 분석 페이지를 준비하는 중…,Loading screen
+Setting up charts and tables…,Mise en place des graphiques et des tableaux…,그래프와 표를 준비하는 중…,Loading screen
+Almost ready…,Presque prêt…,거의 다 되었습니다…,Loading screen
+Epidemiological parameter estimation · usually ready in under 10 seconds,Estimation des paramètres épidémiologiques · prêt en général en moins de 10 secondes,역학 모수 추정 · 보통 10초 안에 준비됩니다,Loading screen
+Reading your case data…,Lecture de vos données de cas…,사례 데이터를 읽는 중…,Status messages (while a page computes)
+Working out exposure-to-onset intervals…,Calcul des délais entre exposition et début des symptômes…,노출부터 발병까지의 기간을 계산하는 중…,Status messages (while a page computes)
+Fitting the distribution by maximum likelihood…,Ajustement de la distribution par maximum de vraisemblance…,최대우도법으로 분포를 적합하는 중…,Status messages (while a page computes)
+"Computing the mean, median and percentiles…","Calcul de la moyenne, de la médiane et des percentiles…","평균, 중앙값, 백분위수를 계산하는 중…",Status messages (while a page computes)
+Drawing the distribution plots…,Tracé des graphiques des distributions…,분포 그래프를 그리는 중…,Status messages (while a page computes)
+Reading the infector–infectee pairs…,Lecture des paires infectant–infecté…,감염원–피감염자 쌍을 읽는 중…,Status messages (while a page computes)
+Working out onset-to-onset intervals…,Calcul des délais entre les débuts des symptômes…,발병일 사이의 간격을 계산하는 중…,Status messages (while a page computes)
+Preparing the data for Stan…,Préparation des données pour Stan…,Stan에 넣을 데이터를 준비하는 중…,Status messages (while a page computes)
+Loading the compiled model…,Chargement du modèle compilé…,컴파일된 모형을 불러오는 중…,Status messages (while a page computes)
+Sampling 4 Markov chains…,Échantillonnage de 4 chaînes de Markov…,마르코프 연쇄 4개에서 표본을 추출하는 중…,Status messages (while a page computes)
+Exploring the posterior distribution…,Exploration de la distribution a posteriori…,사후분포를 탐색하는 중…,Status messages (while a page computes)
+Still sampling: more iterations and larger datasets take longer…,Échantillonnage en cours : plus d'itérations ou de données demandent plus de temps…,아직 표본 추출 중: 반복 횟수가 많거나 데이터가 클수록 오래 걸립니다…,Status messages (while a page computes)
+Extracting the posterior draws…,Extraction des tirages a posteriori…,사후 표본을 추출하는 중…,Status messages (while a page computes)
+"Checking convergence (R-hat, effective sample size)…","Vérification de la convergence (R-hat, taille d'échantillon effective)…","수렴을 확인하는 중 (R-hat, 유효 표본 크기)…",Status messages (while a page computes)
+Summarising medians and 95% credible intervals…,Synthèse des médianes et des intervalles crédibles à 95 %…,중앙값과 95% 신용구간을 요약하는 중…,Status messages (while a page computes)
+Drawing the posterior and trace plots…,Tracé des distributions a posteriori et des chaînes…,사후분포와 추적 그래프를 그리는 중…,Status messages (while a page computes)
+Filling in the results tables…,Remplissage des tableaux de résultats…,결과 표를 채우는 중…,Status messages (while a page computes)
+Building the daily incidence curve…,Construction de la courbe d'incidence quotidienne…,일별 발생 곡선을 만드는 중…,Status messages (while a page computes)
+Estimating Rt with EpiEstim over sliding windows…,Estimation de Rt avec EpiEstim sur fenêtres glissantes…,EpiEstim으로 이동 구간별 Rt를 추정하는 중…,Status messages (while a page computes)
+Computing credible intervals for Rt…,Calcul des intervalles crédibles de Rt…,Rt의 신용구간을 계산하는 중…,Status messages (while a page computes)
+Drawing Rt over time…,Tracé de Rt au cours du temps…,시간에 따른 Rt를 그리는 중…,Status messages (while a page computes)
+Reading the transmission chains…,Lecture des chaînes de transmission…,전파 사슬을 읽는 중…,Status messages (while a page computes)
+Counting secondary cases per case…,Comptage des cas secondaires par cas…,사례별 2차 감염자 수를 세는 중…,Status messages (while a page computes)
+Fitting a negative binomial for k (dispersion)…,Ajustement d'une loi binomiale négative pour k (dispersion)…,k(분산)를 구하기 위해 음이항 분포를 적합하는 중…,Status messages (while a page computes)
+Drawing the transmission network…,Tracé du réseau de transmission…,전파 네트워크를 그리는 중…,Status messages (while a page computes)
+Working on it…,Traitement en cours…,처리하는 중…,Status messages (while a page computes)
+Crunching the numbers…,Calculs en cours…,계산하는 중…,Status messages (while a page computes)
+Updating the results…,Mise à jour des résultats…,결과를 업데이트하는 중…,Status messages (while a page computes)
+running bayesian model...,exécution du modèle bayésien…,베이지안 모형 실행 중…,Status messages (while a page computes)
+initializing...,initialisation…,초기화 중…,Status messages (while a page computes)
+sampling chains...,échantillonnage des chaînes…,연쇄 표본 추출 중…,Status messages (while a page computes)
+extracting posteriors...,extraction des distributions a posteriori…,사후분포 추출 중…,Status messages (while a page computes)
+"No data yet. Tap “Data & settings” to upload a CSV, or to download the mock data and try an example.","Pas encore de données. Touchez « Données et réglages » pour importer un CSV, ou pour télécharger les données d'exemple et faire un essai.","아직 데이터가 없습니다. “데이터 및 설정”을 눌러 CSV를 업로드하거나, 예시 데이터를 내려받아 시험해 보세요.",Empty boxes (hints and placeholders)
+"No data yet. Upload a CSV with “Choose CSV File” in the sidebar, or click “Download Mock Data” to try a ready-made example.","Pas encore de données. Importez un CSV avec « Choisir un fichier CSV » dans la barre latérale, ou cliquez sur « Télécharger les données d'exemple » pour essayer un exemple prêt à l'emploi.","아직 데이터가 없습니다. 사이드바의 “CSV 파일 선택”으로 CSV를 업로드하거나, “예시 데이터 다운로드”를 눌러 준비된 예시로 시험해 보세요.",Empty boxes (hints and placeholders)
+"Data loaded. Pick the model and iterations in the sidebar, then click “Run Bayesian Model”.","Données chargées. Choisissez le modèle et le nombre d'itérations dans la barre latérale, puis cliquez sur « Lancer le modèle bayésien ».",데이터를 불러왔습니다. 사이드바에서 모형과 반복 횟수를 고른 뒤 “베이지안 모형 실행”을 누르세요.,Empty boxes (hints and placeholders)
+Observations used in the analysis,Observations utilisées dans l'analyse,분석에 사용된 관측값 수,Empty boxes (hints and placeholders)
+Total cases in your incidence data,Nombre total de cas dans vos données d'incidence,발생 데이터의 전체 사례 수,Empty boxes (hints and placeholders)
+Serial interval used to estimate Rt,Intervalle sériel utilisé pour estimer Rt,Rt 추정에 사용한 발병 간격,Empty boxes (hints and placeholders)
+Most recent Rt estimate,Estimation de Rt la plus récente,가장 최근의 Rt 추정값,Empty boxes (hints and placeholders)
+"Goodness of fit: AIC, BIC, log-likelihood","Qualité d'ajustement : AIC, BIC, log-vraisemblance","적합도: AIC, BIC, 로그우도",Empty boxes (hints and placeholders)
+Fitted parameters with their uncertainty,Paramètres ajustés et leur incertitude,적합된 모수와 그 불확실성,Empty boxes (hints and placeholders)
+Posterior medians and 95% credible intervals,Médianes a posteriori et intervalles crédibles à 95 %,사후 중앙값과 95% 신용구간,Empty boxes (hints and placeholders)
+95% confidence intervals for k and Re,Intervalles de confiance à 95 % pour k et Re,k와 Re의 95% 신뢰구간,Empty boxes (hints and placeholders)
+Fitted distribution drawn over your data,Distribution ajustée tracée sur vos données,데이터 위에 그린 적합 분포,Empty boxes (hints and placeholders)
+Posterior distribution with its median fit,Distribution a posteriori et son ajustement médian,사후분포와 중앙값 적합,Empty boxes (hints and placeholders)
+"MCMC chains over iterations, to check mixing","Chaînes MCMC au fil des itérations, pour vérifier le mélange",혼합 확인을 위한 반복별 MCMC 연쇄,Empty boxes (hints and placeholders)
+"R-hat, effective sample size, divergences","R-hat, taille d'échantillon effective, divergences","R-hat, 유효 표본 크기, 발산",Empty boxes (hints and placeholders)
+"Your data as the app reads it, row by row","Vos données telles que l'application les lit, ligne par ligne",앱이 읽은 그대로의 데이터 (행 단위),Empty boxes (hints and placeholders)
+"Who infected whom, as a network","Qui a infecté qui, sous forme de réseau",누가 누구를 감염시켰는지 보여 주는 네트워크,Empty boxes (hints and placeholders)
+Results appear here,Les résultats s'afficheront ici,결과가 여기에 표시됩니다,Empty boxes (hints and placeholders)
+Waiting for your data,En attente de vos données,데이터를 기다리는 중,Empty boxes (hints and placeholders)
+Being calculated…,Calcul en cours…,계산하는 중…,Empty boxes (hints and placeholders)
+Loading this view…,Chargement de cette vue…,이 화면을 불러오는 중…,Empty boxes (hints and placeholders)
+Appears after you run the model,S'affiche après l'exécution du modèle,모형을 실행하면 표시됩니다,Empty boxes (hints and placeholders)
+"Preparing a high-resolution PDF… your download starts by itself, usually within 10–20 s","Préparation d'un PDF haute résolution… le téléchargement démarre tout seul, en général sous 10 à 20 s",고해상도 PDF를 준비하는 중… 보통 10–20초 안에 다운로드가 저절로 시작됩니다,Other messages
+"Preparing a high-resolution image… your download starts by itself, usually within 10–20 s","Préparation d'une image haute résolution… le téléchargement démarre tout seul, en général sous 10 à 20 s",고해상도 이미지를 준비하는 중… 보통 10–20초 안에 다운로드가 저절로 시작됩니다,Other messages
+Data & settings,Données et réglages,데이터 및 설정,Other messages
+Data and settings,Données et réglages,데이터 및 설정,Other messages
+Close,Fermer,닫기,Other messages
+Scientific publication,Publication scientifique,학술 논문,Other messages
+Read the peer-reviewed publication describing EpiParam.,Lisez la publication évaluée par les pairs qui décrit EpiParam.,EpiParam을 소개한 동료 심사 논문을 읽어 보세요.,Other messages
+Read publication,Lire la publication,논문 읽기,Other messages
+Infectious person,Personne contagieuse,감염력 있는 사람,Learn tab: drawings
+"Infected, no symptoms yet","Infectée, encore sans symptômes","감염됨, 아직 증상 없음",Learn tab: drawings
+Symptoms appear,Les symptômes apparaissent,증상이 나타남,Learn tab: drawings
+Incubation period,Période d'incubation,잠복기,Learn tab: drawings
+Infection,Infection,감염,Learn tab: drawings
+Symptom onset,Début des symptômes,증상 발현,Learn tab: drawings
+"Incubation period, exposure time uncertain","Période d'incubation, moment d'exposition incertain","잠복기, 노출 시점이 불확실함",Learn tab: drawings
+Every possible exposure time is weighed,Chaque moment d'exposition possible est pris en compte,가능한 모든 노출 시점을 고려합니다,Learn tab: drawings
+Exposure window,Fenêtre d'exposition,노출 구간,Learn tab: drawings
+exact time unknown,moment exact inconnu,정확한 시점 모름,Learn tab: drawings
+Infector shows symptoms,Le cas source a des symptômes,감염원에게 증상 발현,Learn tab: drawings
+"Infectee, infected",Le cas secondaire est infecté,"피감염자, 감염됨",Learn tab: drawings
+Infectee shows symptoms,Le cas secondaire a des symptômes,피감염자에게 증상 발현,Learn tab: drawings
+Serial interval,Intervalle sériel,발병 간격,Learn tab: drawings
+First onset,Symptômes du cas source,첫 번째 발병,Learn tab: drawings
+Second onset,Symptômes du cas secondaire,두 번째 발병,Learn tab: drawings
+"Serial interval, both onset times uncertain","Intervalle sériel, dates de début incertaines","발병 간격, 두 발병 시점 모두 불확실",Learn tab: drawings
+Every possible pair of onset times is weighed,Chaque paire possible de dates de début est prise en compte,가능한 모든 발병 시점 쌍을 고려합니다,Learn tab: drawings
+First onset window,Fenêtre du cas source,첫 번째 발병 구간,Learn tab: drawings
+Second onset window,Fenêtre du cas secondaire,두 번째 발병 구간,Learn tab: drawings
+1 case,1 cas,1명,Learn tab: drawings
+2 cases,2 cas,2명,Learn tab: drawings
+4 cases,4 cas,4명,Learn tab: drawings
+Each case infects about 2 others (Rt ≈ 2),Chaque cas en infecte environ 2 autres (Rt ≈ 2),한 사례가 약 2명을 감염시킵니다 (Rt ≈ 2),Learn tab: drawings
+Most cases,La plupart des cas,대부분의 사례,Learn tab: drawings
+A superspreader,Un supercontaminateur,슈퍼전파자,Learn tab: drawings
+Click the drawing to replay it.,Cliquez sur le dessin pour le rejouer.,그림을 누르면 다시 재생됩니다.,Learn tab: drawings
+Replay,Rejouer,다시 재생,Learn tab: drawings
+"Animation of the incubation period: infection, then symptoms days later","Animation de la période d'incubation : l'infection, puis les symptômes quelques jours plus tard",잠복기 애니메이션: 감염되고 며칠 뒤 증상이 나타남,Learn tab: drawings
+"Animation of the Bayesian incubation period: the exposure time is only known to lie in a window, so every possible time in it is weighed","Animation de la période d'incubation bayésienne : on sait seulement que l'exposition a eu lieu dans une fenêtre, donc chaque moment possible de celle-ci est pris en compte","베이지안 잠복기 애니메이션: 노출 시점이 어떤 구간 안에 있다는 것만 알므로, 그 안의 가능한 모든 시점을 고려함",Learn tab: drawings
+Animation of the serial interval: from the infector's symptoms to the infectee's symptoms,Animation de l'intervalle sériel : des symptômes du cas source à ceux du cas secondaire,발병 간격 애니메이션: 감염원의 증상부터 피감염자의 증상까지,Learn tab: drawings
+"Animation of the Bayesian serial interval: both symptom onsets are only known to lie in a window, so every possible pair of times is weighed","Animation de l'intervalle sériel bayésien : les deux débuts de symptômes ne sont connus que par une fenêtre, donc chaque paire de moments possible est prise en compte","베이지안 발병 간격 애니메이션: 두 발병 시점 모두 구간으로만 알려져 있으므로, 가능한 모든 시점 쌍을 고려함",Learn tab: drawings
+Animation of the reproduction number: each case infects about two others,Animation du nombre de reproduction : chaque cas en infecte environ deux autres,감염재생산수 애니메이션: 한 사례가 약 두 명을 감염시킴,Learn tab: drawings
+"Animation of superspreading: most cases infect few people, one infects many","Animation de la supercontamination : la plupart des cas infectent peu de personnes, un seul en infecte beaucoup","슈퍼전파 애니메이션: 대부분의 사례는 적은 수를 감염시키고, 한 사례가 많은 사람을 감염시킴",Learn tab: drawings
+How EpiParam estimates it,Comment EpiParam l'estime,EpiParam의 추정 방법,Learn tab: write-ups
+Why it matters,Pourquoi c'est important,왜 중요한가,Learn tab: write-ups
+Reading the result,Lire le résultat,결과 읽는 법,Learn tab: write-ups
+The incubation period,La période d'incubation,잠복기,Learn tab: write-ups
+"The incubation period is the time from infection to the first symptoms. On this page the moment of exposure is known exactly, so each case gives one incubation period: its symptom onset date minus its exposure date.","La période d'incubation est le temps écoulé entre l'infection et les premiers symptômes. Sur cette page, le moment de l'exposition est connu exactement : chaque cas donne donc une période d'incubation, sa date de début des symptômes moins sa date d'exposition.","잠복기는 감염부터 첫 증상이 나타날 때까지의 기간입니다. 이 페이지에서는 노출 시점을 정확히 알고 있으므로, 사례마다 하나의 잠복기, 즉 증상 발현일에서 노출일을 뺀 값이 나옵니다.",Learn tab: write-ups
+"Lognormal, Weibull and Gamma distributions are fitted to these times by maximum likelihood (MLE). The model statistics (AIC, BIC, log-likelihood) show which distribution describes the data best.","Des lois log-normale, de Weibull et gamma sont ajustées à ces durées par maximum de vraisemblance (MLE). Les statistiques des modèles (AIC, BIC, log-vraisemblance) indiquent quelle loi décrit le mieux les données.","이 기간들에 로그정규, 와이블, 감마 분포를 최대우도법(MLE)으로 적합합니다. 모형 통계(AIC, BIC, 로그우도)를 보면 어느 분포가 데이터를 가장 잘 설명하는지 알 수 있습니다.",Learn tab: write-ups
+"It sets how long contacts should be followed up or quarantined, and how far back to look for the source of an infection.","Elle détermine combien de temps les contacts doivent être suivis ou mis en quarantaine, et jusqu'où remonter dans le temps pour chercher la source d'une infection.","접촉자를 얼마 동안 추적 관찰하거나 격리해야 하는지, 그리고 감염원을 찾으려면 얼마나 거슬러 올라가야 하는지를 정하는 기준이 됩니다.",Learn tab: write-ups
+"The incubation period, when exposure is uncertain","La période d'incubation, quand l'exposition est incertaine",노출 시점이 불확실할 때의 잠복기,Learn tab: write-ups
+"Often the exact moment of exposure is not known, only a window: a case may have been at an event on 20 and 21 February, without knowing when exactly they were infected. Picking the middle of the window would hide that uncertainty.","Souvent, le moment exact de l'exposition n'est pas connu, seulement une fenêtre : un cas a pu participer à un événement les 20 et 21 février sans savoir à quel moment précis il a été infecté. Prendre le milieu de la fenêtre masquerait cette incertitude.","노출 시점을 정확히 모르고 그 구간만 아는 경우가 많습니다. 예를 들어 어떤 사례가 2월 20일과 21일에 행사에 참석했지만, 정확히 언제 감염되었는지는 모를 수 있습니다. 구간의 중간을 고르면 이 불확실성이 가려집니다.",Learn tab: write-ups
+"A Bayesian model (Stan, MCMC sampling) treats each case's true exposure time as unknown and lets it lie anywhere inside that case's window, every position being equally likely beforehand. The exposure times and the incubation distribution are estimated together, so the width of each window is carried into the result.","Un modèle bayésien (Stan, échantillonnage MCMC) considère le vrai moment d'exposition de chaque cas comme inconnu et le laisse se situer n'importe où dans la fenêtre de ce cas, toutes les positions étant a priori également probables. Les moments d'exposition et la distribution de l'incubation sont estimés ensemble, si bien que la largeur de chaque fenêtre se retrouve dans le résultat.","베이지안 모형(Stan, MCMC 표본 추출)은 각 사례의 실제 노출 시점을 미지수로 두고, 그 사례의 구간 안 어디에나 있을 수 있게 합니다. 사전에는 구간 안의 모든 위치가 같은 확률을 갖습니다. 노출 시점과 잠복기 분포를 함께 추정하므로, 각 구간의 폭이 결과에 반영됩니다.",Learn tab: write-ups
+"Estimates are posterior medians with 95% credible intervals. The trace plots and the convergence check (Rhat, n_eff, divergences) show whether the sampling worked.","Les estimations sont des médianes a posteriori avec des intervalles crédibles à 95 %. Les tracés des chaînes et le contrôle de convergence (Rhat, n_eff, divergences) montrent si l'échantillonnage a bien fonctionné.","추정값은 사후 중앙값과 95% 신용구간입니다. 추적 그래프와 수렴 진단(Rhat, n_eff, 발산)을 보면 표본 추출이 제대로 되었는지 알 수 있습니다.",Learn tab: write-ups
+The serial interval,L'intervalle sériel,발병 간격,Learn tab: write-ups
+"The serial interval is the time between symptom onset in an infector and symptom onset in the person they infected. It is easier to observe than the time between infections, because symptom dates are recorded and infection moments usually are not.","L'intervalle sériel est le temps entre le début des symptômes chez un cas source et le début des symptômes chez la personne qu'il a infectée. Il est plus facile à observer que le temps entre deux infections, car les dates de symptômes sont enregistrées, alors que les moments d'infection ne le sont généralement pas.","발병 간격은 감염원의 증상 발현부터 그가 감염시킨 사람의 증상 발현까지의 기간입니다. 증상 발현일은 기록되지만 감염 시점은 대개 기록되지 않으므로, 감염과 감염 사이의 기간보다 관찰하기 쉽습니다.",Learn tab: write-ups
+"Normal, Weibull, Gamma and Lognormal distributions are fitted by maximum likelihood to the intervals of all infector–infectee pairs. A serial interval can be zero or negative (the infectee falls ill first); then only the Normal distribution is fitted, as the others allow positive values only.","Des lois normale, de Weibull, gamma et log-normale sont ajustées par maximum de vraisemblance aux intervalles de toutes les paires cas source–cas secondaire. Un intervalle sériel peut être nul ou négatif (le cas secondaire tombe malade en premier) ; seule la loi normale est alors ajustée, car les autres n'admettent que des valeurs positives.","모든 감염원–피감염자 쌍의 간격에 정규, 와이블, 감마, 로그정규 분포를 최대우도법으로 적합합니다. 발병 간격은 0이거나 음수일 수 있는데(피감염자가 먼저 발병한 경우), 이때는 다른 분포가 양수 값만 허용하므로 정규분포만 적합합니다.",Learn tab: write-ups
+"The serial interval is needed to estimate the reproduction number Rt from daily case counts, on the Rt page.","L'intervalle sériel est nécessaire pour estimer le nombre de reproduction Rt à partir des nombres de cas quotidiens, sur la page Rt.",Rt 페이지에서 일별 사례 수로 감염재생산수 Rt를 추정하려면 발병 간격이 필요합니다.,Learn tab: write-ups
+"The serial interval, when onset dates are uncertain","L'intervalle sériel, quand les dates de début sont incertaines",발병일이 불확실할 때의 발병 간격,Learn tab: write-ups
+"Symptom onset dates are not always exact: a person may only remember that they fell ill ""over the weekend"". Then both ends of the serial interval, the infector's onset and the infectee's onset, are known only as a window.","Les dates de début des symptômes ne sont pas toujours exactes : une personne peut seulement se souvenir qu'elle est tombée malade « pendant le week-end ». Les deux bornes de l'intervalle sériel, le début chez le cas source et chez le cas secondaire, ne sont alors connues que sous forme de fenêtre.","증상 발현일이 항상 정확한 것은 아닙니다. 어떤 사람은 “주말 동안” 아팠다는 것만 기억할 수도 있습니다. 그러면 발병 간격의 양 끝, 즉 감염원의 발병일과 피감염자의 발병일을 모두 구간으로만 알 수 있습니다.",Learn tab: write-ups
+"A Bayesian model (Stan, MCMC sampling) lets each onset lie anywhere inside its window and estimates the serial interval distribution (Normal, Weibull, Gamma or Lognormal) together with them. Pairs are linked by matching each case's 'Source of infection' to the infector's ID.","Un modèle bayésien (Stan, échantillonnage MCMC) laisse chaque début de symptômes se situer n'importe où dans sa fenêtre et estime en même temps la distribution de l'intervalle sériel (normale, de Weibull, gamma ou log-normale). Les paires sont reliées en faisant correspondre la colonne 'Source of infection' de chaque cas à l'identifiant du cas source.","베이지안 모형(Stan, MCMC 표본 추출)은 각 발병일이 해당 구간 안 어디에나 있을 수 있게 하고, 발병 간격 분포(정규, 와이블, 감마 또는 로그정규)를 이와 함께 추정합니다. 각 사례의 'Source of infection'을 감염원의 ID와 맞추어 쌍을 연결합니다.",Learn tab: write-ups
+"The time-varying reproduction number, Rt","Le nombre de reproduction variable dans le temps, Rt","시간에 따라 변하는 감염재생산수, Rt",Learn tab: write-ups
+"Rt is the average number of people that one case infects at a given time. Above 1, each case leads to more than one new case and the epidemic grows; below 1, it shrinks.","Rt est le nombre moyen de personnes qu'un cas infecte à un moment donné. Au-dessus de 1, chaque cas entraîne plus d'un nouveau cas et l'épidémie progresse ; en dessous de 1, elle recule.","Rt는 특정 시점에 한 사례가 감염시키는 평균 인원입니다. 1보다 크면 한 사례가 새 사례를 한 명 넘게 만들어 유행이 커지고, 1보다 작으면 줄어듭니다.",Learn tab: write-ups
+"With the method of Cori et al. (2013), using the EpiEstim package, over sliding windows of the length you choose. Cases are counted by date of symptom onset, and the serial interval comes from the Serial Interval page or is entered by hand.","Avec la méthode de Cori et al. (2013), à l'aide du package EpiEstim, sur des fenêtres glissantes de la longueur que vous choisissez. Les cas sont comptés par date de début des symptômes, et l'intervalle sériel provient de la page Intervalle sériel ou est saisi à la main.","EpiEstim 패키지를 사용해 Cori 등(2013)의 방법으로, 사용자가 정한 길이의 이동 구간마다 추정합니다. 사례는 증상 발현일 기준으로 세며, 발병 간격은 발병 간격 페이지에서 가져오거나 직접 입력합니다.",Learn tab: write-ups
+"Follow how Rt moves over time, and above all when it crosses 1: that is when control measures start, or stop, working.","Suivez l'évolution de Rt au cours du temps, et surtout le moment où il franchit 1 : c'est là que les mesures de contrôle commencent, ou cessent, de faire effet.","Rt가 시간에 따라 어떻게 움직이는지, 특히 1을 넘나드는 시점을 살펴보세요. 그때가 방역 조치가 효과를 내기 시작하거나 잃는 때입니다.",Learn tab: write-ups
+Superspreading: the dispersion parameter k,Supercontamination : le paramètre de dispersion k,슈퍼전파: 분산 모수 k,Learn tab: write-ups
+"Not every case spreads an infection equally. Many cases infect nobody, while a few infect many: these are superspreaders. The dispersion parameter k measures how uneven transmission is; the smaller k (below about 1), the more the spread depends on a few cases.","Tous les cas ne transmettent pas l'infection de la même façon. Beaucoup n'infectent personne, tandis que quelques-uns en infectent beaucoup : ce sont les supercontaminateurs. Le paramètre de dispersion k mesure l'inégalité de la transmission ; plus k est petit (en dessous d'environ 1), plus la propagation dépend de quelques cas.","모든 사례가 똑같이 감염을 퍼뜨리지는 않습니다. 많은 사례는 아무도 감염시키지 않지만, 소수는 많은 사람을 감염시킵니다. 이들이 슈퍼전파자입니다. 분산 모수 k는 전파가 얼마나 고르지 않은지를 나타내며, k가 작을수록(대략 1 미만) 전파가 소수의 사례에 더 크게 좌우됩니다.",Learn tab: write-ups
+"EpiParam counts how many people each case infected and fits a negative binomial distribution to these counts. Its mean is the reproduction number, and its dispersion is k.","EpiParam compte le nombre de personnes infectées par chaque cas et ajuste une loi binomiale négative à ces nombres. Sa moyenne est le nombre de reproduction, et sa dispersion est k.","EpiParam은 각 사례가 감염시킨 사람 수를 세고, 이 수에 음이항 분포를 적합합니다. 그 평균이 감염재생산수이고, 분산 모수가 k입니다.",Learn tab: write-ups
+"When k is small, finding and preventing the few superspreading events, such as crowded gatherings, controls an outbreak far more efficiently than measures spread evenly over everyone.","Quand k est petit, repérer et prévenir les quelques événements de supercontamination, comme les rassemblements bondés, permet de maîtriser une épidémie bien plus efficacement que des mesures appliquées uniformément à tous.","k가 작을 때는 붐비는 모임 같은 소수의 슈퍼전파 사건을 찾아 막는 것이, 모든 사람에게 고르게 적용하는 조치보다 훨씬 효율적으로 유행을 통제합니다.",Learn tab: write-ups

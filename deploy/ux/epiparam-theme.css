@@ -218,3 +218,33 @@ table.dataTable tbody tr:hover { background: #F5F8FF !important; }
   color: #67E8F9 !important; text-decoration: none;
 }
 .epx-pub-link:hover { color: #A5F3FC !important; text-decoration: underline; }
+
+/* ---- languages (epiparam-i18n.js) -------------------------------------------- */
+/* switcher in the top bar: EN | FR | 한국어 */
+.epx-lang { display: flex; align-items: center; margin: 0 6px; }
+.epx-lang-group {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+.epx-lang button {
+  border: 0; background: transparent; color: rgba(255, 255, 255, .75);
+  font: 500 12.5px/1 Jost, "Segoe UI", Roboto, Arial, sans-serif; letter-spacing: .3px;
+  padding: 6px 10px; border-radius: 999px; cursor: pointer; transition: background .2s, color .2s;
+}
+.epx-lang button:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+.epx-lang button.active { color: var(--ep-blue-900); background: #fff; font-weight: 600; }
+.epx-lang button:focus-visible { outline: 2px solid var(--ep-cyan); outline-offset: 1px; }
+@media (max-width: 767.98px) {
+  .epx-lang { margin: 8px 16px; }
+  .epx-lang button { font-size: 14px; padding: 10px 16px; min-height: 40px; }
+}
+
+/* Korean letters: Jost has none, so borrow them from the system's Korean font */
+@font-face {
+  font-family: Jost; font-weight: 100 900; font-style: normal;
+  src: local("Malgun Gothic"), local("Apple SD Gothic Neo"), local("AppleSDGothicNeo-Regular"),
+       local("Noto Sans KR"), local("Noto Sans CJK KR"), local("NanumGothic");
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;
+}
+/* Korean wraps between words, not inside them */
+html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }

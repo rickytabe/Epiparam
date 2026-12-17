@@ -1,0 +1,260 @@
+/* EpiParam languages: English (main), French, Korean.
+ *
+ * The words live in translations.csv, beside this file: one row per sentence,
+ * with the English text and its French and Korean translations. Edit them in
+ * Excel and save as "CSV UTF-8". A text on screen is translated when it matches
+ * an English cell exactly (spaces and line breaks aside); anything not in the
+ * table stays in English, so a missing row never breaks the app.
+ *
+ * The language comes from ?lang=fr / ?lang=ko / ?lang=en in the address, else
+ * from the visitor's last choice, else English. The switcher sits in the top bar.
+ * Loaded by epiparam-ux.js, which asks it for translations (t) and for the
+ * English text behind a translated element (source).
+ */
+(function () {
+  "use strict";
+
+  var LANGS = [["en", "EN", "English"], ["fr", "FR", "Français"], ["ko", "한국어", "한국어"]];
+  var CODES = LANGS.map(function (l) { return l[0]; });
+  var STORE = "epx-lang", CACHE = "epx-i18n-cache";
+
+  // texts that carry numbers: [pattern on the English, French, Korean] ($1, $2 … = the numbers)
+  var PATTERNS = [
+    [/^Showing (\S+) to (\S+) of (\S+) entries$/, "Affichage de $1 à $2 sur $3 lignes", "전체 $3개 중 $1–$2 표시"],
+    [/^\(filtered from (\S+) total entries\)$/, "(filtré parmi $1 lignes au total)", "(전체 $1개에서 필터링됨)"]
+  ];
+
+  // never translate: code, the user's data, formulas, charts, the switcher itself
+  var SKIP = "script,style,textarea,pre,code,tbody,.MathJax,.MathJax_Preview,.MathJax_Display,.math," +
+    "mjx-container,.plotly,.vis-network,.shiny-text-output,.epx-lang,[data-epx-notr]";
+  var ATTRS = ["placeholder", "title", "aria-label"];
+
+  function norm(s) { return String(s).replace(/\s+/g, " ").trim(); }
+
+  function pick() {
+    var m = /[?&]lang=([a-z]{2})/i.exec(location.search);
+    var q = m && m[1].toLowerCase();
+    if (q && CODES.indexOf(q) >= 0) { try { localStorage.setItem(STORE, q); } catch (e) {} return q; }
+    try { var s = localStorage.getItem(STORE); if (CODES.indexOf(s) >= 0) return s; } catch (e) {}
+    return "en";
+  }
+
+  var lang = pick();
+  var dict = {};                  // normalised English -> { fr: "...", ko: "..." }
+  var orig = new WeakMap();       // text node -> its English text
+  var mine = new WeakMap();       // text node -> the text we last wrote into it
+  var attrs = new WeakMap();      // element -> { attr: [English, what we wrote] }
+
+  // ---- the table ------------------------------------------------------------------
+  // a CSV reader that understands quotes, commas and line breaks inside cells
+  function parseCSV(text) {
+    text = text.replace(/^﻿/, "");
+    var rows = [], row = [], cell = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function load(rows) {
+    var head = (rows[0] || []).map(function (h) { return norm(h).toLowerCase(); });
+    var col = function (names) { for (var i = 0; i < names.length; i++) { var k = head.indexOf(names[i]); if (k >= 0) return k; } return -1; };
+    var en = col(["english", "en"]), fr = col(["french", "français", "francais", "fr"]), ko = col(["korean", "한국어", "ko"]);
+    if (en < 0) return {};
+    var d = {};
+    rows.slice(1).forEach(function (r) {
+      var k = norm(r[en] || "");
+      if (!k) return;
+      d[k] = { fr: fr >= 0 ? norm(r[fr] || "") : "", ko: ko >= 0 ? norm(r[ko] || "") : "" };
+    });
+    return d;
+  }
+
+  // ---- translating ----------------------------------------------------------------
+  function t(s) {
+    if (lang === "en" || s == null) return s;
+    var k = norm(s);
+    if (!k) return s;
+    var e = dict[k];
+    if (e && e[lang]) return e[lang];
+    for (var i = 0; i < PATTERNS.length; i++) {
+      var m = PATTERNS[i][0].exec(k);
+      if (m) return PATTERNS[i][lang === "fr" ? 1 : 2].replace(/\$(\d)/g, function (_, n) { return m[+n]; });
+    }
+    return s;
+  }
+
+  function skipped(e) {
+    if (!e || !e.closest) return false;
+    if (e.closest(SKIP)) return true;
+    var s = e.closest("svg");
+    return !!(s && !s.closest(".epx-il"));
+  }
+
+  function doText(n) {
+    var cur = n.nodeValue, src;
+    if (mine.has(n) && mine.get(n) === cur) src = orig.get(n);
+    else { src = cur; orig.set(n, cur); }
+    if (!norm(src)) return;
+    var out = t(src);
+    if (out !== src) {
+      // keep the spaces around the text, so it still sits apart from its neighbours
+      var lead = /^\s*/.exec(src)[0], trail = /\s*$/.exec(src)[0];
+      out = lead + norm(out) + trail;
+    }
+    if (out !== cur) n.nodeValue = out;
+    mine.set(n, out);
+  }
+
+  function doAttrs(e) {
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i], cur = e.getAttribute(a);
+      if (cur == null) continue;
+      var rec = attrs.get(e) || {};
+      if (!rec[a] || rec[a][1] !== cur) rec[a] = [cur, cur];
+      var out = t(rec[a][0]);
+      if (out !== cur) e.setAttribute(a, out);
+      rec[a][1] = out;
+      attrs.set(e, rec);
+    }
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { if (!skipped(root.parentElement)) doText(root); return; }
+    if (root.nodeType !== 1 || skipped(root)) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 3) return NodeFilter.FILTER_ACCEPT;
+        if (n.matches(SKIP) || (n.tagName.toLowerCase() === "svg" && !n.closest(".epx-il"))) return NodeFilter.FILTER_REJECT;
+        doAttrs(n);
+        return NodeFilter.FILTER_SKIP;
+      }
+    });
+    doAttrs(root);
+    var n;
+    while ((n = w.nextNode())) doText(n);
+  }
+
+  // ---- follow the page as Shiny and epiparam-ux.js change it -----------------------
+  var queue = [], scheduled = false;
+  function flush() {
+    scheduled = false;
+    var q = queue; queue = [];
+    for (var i = 0; i < q.length; i++) {
+      var n = q[i];
+      if (!n.isConnected) continue;
+      if (n.nodeType === 3) { if (!skipped(n.parentElement)) doText(n); }
+      else if (n.nodeType === 1) { if (n.__attrOnly) { n.__attrOnly = false; if (!skipped(n)) doAttrs(n); } else walk(n); }
+    }
+  }
+  function later(n) { queue.push(n); if (!scheduled) { scheduled = true; requestAnimationFrame(flush); } }
+
+  var observer = new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      if (m.type === "characterData") later(m.target);
+      else if (m.type === "attributes") { m.target.__attrOnly = true; later(m.target); }
+      else m.addedNodes.forEach(later);
+    });
+  });
+
+  function start() {
+    walk(document.body);
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true,
+                                      attributes: true, attributeFilter: ATTRS });
+    addSwitcher();
+    setInterval(addSwitcher, 1000);
+  }
+
+  // ---- the switcher in the top bar ------------------------------------------------
+  function mark() {
+    document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll(".epx-lang button").forEach(function (b) {
+      var on = b.getAttribute("data-lang") === lang;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function setLang(l) {
+    if (CODES.indexOf(l) < 0 || l === lang) return;
+    lang = l;
+    try { localStorage.setItem(STORE, l); } catch (e) {}
+    // keep a shared ?lang= link in step with the choice
+    if (/[?&]lang=/.test(location.search) && history.replaceState) {
+      history.replaceState(null, "", location.href.replace(/([?&]lang=)[a-z]{2}/i, "$1" + l));
+    }
+    mark();
+    walk(document.body);
+    document.dispatchEvent(new CustomEvent("epx:lang", { detail: l }));
+  }
+
+  function addSwitcher() {
+    if (document.querySelector(".epx-lang")) return;
+    var nav = document.querySelector(".navbar .navbar-collapse");
+    if (!nav) return;
+    var lists = nav.querySelectorAll("ul.navbar-nav");
+    var ul = lists[lists.length - 1];
+    if (!ul) return;
+    var li = document.createElement("li");
+    li.className = "nav-item epx-lang";
+    var group = document.createElement("div");
+    group.className = "epx-lang-group";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Language / Langue / 언어");
+    LANGS.forEach(function (l) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-lang", l[0]);
+      b.setAttribute("lang", l[0]);
+      b.title = l[2];
+      b.textContent = l[1];
+      b.addEventListener("click", function () { setLang(l[0]); });
+      group.appendChild(b);
+    });
+    li.appendChild(group);
+    ul.insertBefore(li, ul.firstChild);
+    mark();
+  }
+
+  // ---- start: the last table at once (if any), then the current one ---------------------
+  try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) dict = c; } catch (e) {}
+
+  var me = document.currentScript || [].slice.call(document.scripts).filter(function (s) { return /epiparam-i18n\.js/.test(s.src); })[0];
+  var csv = me ? me.src.replace("epiparam-i18n.js", "translations.csv") : "epiparam-ux/translations.csv";
+  fetch(csv, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+    .then(function (text) {
+      dict = load(parseCSV(text));
+      try { localStorage.setItem(CACHE, JSON.stringify(dict)); } catch (e) {}
+      if (lang !== "en") walk(document.body);
+      document.dispatchEvent(new CustomEvent("epx:lang", { detail: lang }));
+    })
+    .catch(function () { /* no table: the app stays in English */ });
+
+  window.EpiParamI18n = {
+    t: t,
+    lang: function () { return lang; },
+    set: setLang,
+    // the English text of an element, whatever language it is shown in
+    source: function (e) {
+      if (!e) return "";
+      if (e.nodeType === 3) return orig.get(e) != null && mine.get(e) === e.nodeValue ? orig.get(e) : e.nodeValue;
+      var out = "", w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) out += (mine.has(n) && mine.get(n) === n.nodeValue) ? orig.get(n) : n.nodeValue;
+      return out;
+    }
+  };
+
+  document.documentElement.setAttribute("lang", lang);
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
