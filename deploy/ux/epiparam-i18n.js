@@ -176,14 +176,24 @@
     setInterval(addSwitcher, 1000);
   }
 
-  // ---- the switcher in the top bar ------------------------------------------------
+  // ---- the switcher in the top bar: a small button that opens a list ---------------
+  var GLOBE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z"/></svg>';
+  var CARET = '<svg class="epx-lang-caret" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
   function mark() {
     document.documentElement.setAttribute("lang", lang);
-    document.querySelectorAll(".epx-lang button").forEach(function (b) {
+    var cur = LANGS.filter(function (l) { return l[0] === lang; })[0];
+    document.querySelectorAll(".epx-lang-current").forEach(function (s) { s.textContent = cur[0].toUpperCase(); });
+    document.querySelectorAll(".epx-lang-menu button").forEach(function (b) {
       var on = b.getAttribute("data-lang") === lang;
       b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("aria-checked", on ? "true" : "false");
     });
+  }
+
+  function openMenu(li, open) {
+    li.classList.toggle("open", open);
+    li.querySelector(".epx-lang-btn").setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   function setLang(l) {
@@ -208,21 +218,32 @@
     if (!ul) return;
     var li = document.createElement("li");
     li.className = "nav-item epx-lang";
-    var group = document.createElement("div");
-    group.className = "epx-lang-group";
-    group.setAttribute("role", "group");
-    group.setAttribute("aria-label", "Language / Langue / 언어");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "epx-lang-btn";
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "Language / Langue / 언어");
+    btn.title = "Language / Langue / 언어";
+    btn.innerHTML = GLOBE + '<span class="epx-lang-current"></span>' + CARET;
+    var menu = document.createElement("div");
+    menu.className = "epx-lang-menu";
+    menu.setAttribute("role", "menu");
     LANGS.forEach(function (l) {
       var b = document.createElement("button");
       b.type = "button";
+      b.setAttribute("role", "menuitemradio");
       b.setAttribute("data-lang", l[0]);
       b.setAttribute("lang", l[0]);
-      b.title = l[2];
-      b.textContent = l[1];
-      b.addEventListener("click", function () { setLang(l[0]); });
-      group.appendChild(b);
+      b.innerHTML = '<span class="epx-lang-code">' + l[0].toUpperCase() + "</span><span>" + l[2] + "</span>";
+      b.addEventListener("click", function () { setLang(l[0]); openMenu(li, false); btn.focus(); });
+      menu.appendChild(b);
     });
-    li.appendChild(group);
+    btn.addEventListener("click", function (e) { e.stopPropagation(); openMenu(li, !li.classList.contains("open")); });
+    document.addEventListener("click", function (e) { if (!li.contains(e.target)) openMenu(li, false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && li.classList.contains("open")) { openMenu(li, false); btn.focus(); } });
+    li.appendChild(btn);
+    li.appendChild(menu);
     ul.insertBefore(li, ul.firstChild);
     mark();
   }
