@@ -14,7 +14,7 @@
 (function () {
   "use strict";
 
-  var LANGS = [["en", "EN", "English"], ["fr", "FR", "Français"], ["ko", "한국어", "한국어"]];
+  var LANGS = [["en", "EN", "English"], ["ko", "한국어", "한국어"], ["fr", "FR", "Français"]];
   var CODES = LANGS.map(function (l) { return l[0]; });
   var STORE = "epx-lang", CACHE = "epx-i18n-cache";
 
