@@ -6,6 +6,16 @@
  * an English cell exactly (spaces and line breaks aside); anything not in the
  * table stays in English, so a missing row never breaks the app.
  *
+ * A text with numbers or names in it is written with {1}, {2} … in the English
+ * cell, for example "{1} rows: {2}", and the same {1}, {2} in the translations,
+ * in whatever order the language needs. What stands in for {1}, {2} is itself
+ * translated when the table has it ("Gamma", "All", a reason for leaving a row out).
+ *
+ * Inside tables (the results and the dataset previews) only the rows whose "where"
+ * starts with "Table cells" are used, so the visitor's own data is never changed.
+ * Charts (Highcharts, Plotly, the network drawings) are translated through their
+ * own titles, axis names and series names, from the same table.
+ *
  * The language comes from ?lang=fr / ?lang=ko / ?lang=en in the address, else
  * from the visitor's last choice, else English. The switcher sits in the top bar.
  * Loaded by epiparam-ux.js, which asks it for translations (t) and for the
@@ -16,16 +26,11 @@
 
   var LANGS = [["en", "EN", "English"], ["ko", "한국어", "한국어"], ["fr", "FR", "Français"]];
   var CODES = LANGS.map(function (l) { return l[0]; });
-  var STORE = "epx-lang", CACHE = "epx-i18n-cache";
 
-  // texts that carry numbers: [pattern on the English, French, Korean] ($1, $2 … = the numbers)
-  var PATTERNS = [
-    [/^Showing (\S+) to (\S+) of (\S+) entries$/, "Affichage de $1 à $2 sur $3 lignes", "전체 $3개 중 $1–$2 표시"],
-    [/^\(filtered from (\S+) total entries\)$/, "(filtré parmi $1 lignes au total)", "(전체 $1개에서 필터링됨)"]
-  ];
+  var STORE = "epx-lang", CACHE = "epx-i18n-cache2";
 
-  // never translate: code, the user's data, formulas, charts, the switcher itself
-  var SKIP = "script,style,textarea,pre,code,tbody,.MathJax,.MathJax_Preview,.MathJax_Display,.math," +
+  // never translate: code, formulas, charts (done through their own settings), the switcher
+  var SKIP = "script,style,textarea,pre,code,.MathJax,.MathJax_Preview,.MathJax_Display,.math," +
     "mjx-container,.plotly,.vis-network,.shiny-text-output,.epx-lang,[data-epx-notr]";
   var ATTRS = ["placeholder", "title", "aria-label"];
 
@@ -40,7 +45,10 @@
   }
 
   var lang = pick();
-  var dict = {};                  // normalised English -> { fr: "...", ko: "..." }
+  var dict = {};                  // normalised English -> { fr, ko, cell }
+  var lower = {};                 // the same, by lower-case English
+  var rev = {};                   // a translation -> its English (for text copied after translating)
+  var pats = [];                  // texts with {1}, {2} …: { re, fr, ko, cell }
   var orig = new WeakMap();       // text node -> its English text
   var mine = new WeakMap();       // text node -> the text we last wrote into it
   var attrs = new WeakMap();      // element -> { attr: [English, what we wrote] }
@@ -66,30 +74,65 @@
     return rows;
   }
 
+  // the table as rows of [English, French, Korean, for table cells too]
   function load(rows) {
     var head = (rows[0] || []).map(function (h) { return norm(h).toLowerCase(); });
     var col = function (names) { for (var i = 0; i < names.length; i++) { var k = head.indexOf(names[i]); if (k >= 0) return k; } return -1; };
-    var en = col(["english", "en"]), fr = col(["french", "français", "francais", "fr"]), ko = col(["korean", "한국어", "ko"]);
-    if (en < 0) return {};
-    var d = {};
+    var en = col(["english", "en"]), fr = col(["french", "français", "francais", "fr"]),
+        ko = col(["korean", "한국어", "ko"]), wh = col(["where"]);
+    if (en < 0) return [];
+    var out = [];
     rows.slice(1).forEach(function (r) {
       var k = norm(r[en] || "");
       if (!k) return;
-      d[k] = { fr: fr >= 0 ? norm(r[fr] || "") : "", ko: ko >= 0 ? norm(r[ko] || "") : "" };
+      out.push([k, fr >= 0 ? norm(r[fr] || "") : "", ko >= 0 ? norm(r[ko] || "") : "",
+                wh >= 0 && /^table cells/i.test(norm(r[wh] || "")) ? 1 : 0]);
     });
-    return d;
+    return out;
+  }
+
+  function use(list) {
+    dict = {}; lower = {}; pats = []; rev = {};
+    (list || []).forEach(function (r) {
+      var e = { fr: r[1], ko: r[2], cell: !!r[3] };
+      if (/\{\d\}/.test(r[0])) {
+        // "{1} rows: {2}" -> /^(.+?) rows: (.+?)$/, numbered in the order they appear
+        var order = [], parts = r[0].split(/\{(\d)\}/), src = "";
+        parts.forEach(function (x, j) {
+          if (j % 2) { order.push(+x); src += "(.+?)"; }
+          else src += x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        });
+        e.re = new RegExp("^" + src + "$");
+        e.order = order;
+        e.lit = r[0].replace(/\{\d\}/g, "").length;
+        pats.push(e);
+      } else {
+        dict[r[0]] = e;
+        [r[1], r[2]].forEach(function (x) { if (x && x !== r[0] && !rev[x]) rev[x] = r[0]; });
+        if (!lower[r[0].toLowerCase()]) lower[r[0].toLowerCase()] = e;
+      }
+    });
+    // the most specific first: "1 row: {1}" before "{1} rows: {2}"
+    pats.sort(function (a, b) { return b.lit - a.lit; });
   }
 
   // ---- translating ----------------------------------------------------------------
-  function t(s) {
+  // the text in the current language; cell = only what the table allows inside tables
+  function t(s, cell) {
     if (lang === "en" || s == null) return s;
     var k = norm(s);
     if (!k) return s;
-    var e = dict[k];
-    if (e && e[lang]) return e[lang];
-    for (var i = 0; i < PATTERNS.length; i++) {
-      var m = PATTERNS[i][0].exec(k);
-      if (m) return PATTERNS[i][lang === "fr" ? 1 : 2].replace(/\$(\d)/g, function (_, n) { return m[+n]; });
+    var e = dict[k] || lower[k.toLowerCase()];
+    if (e && e[lang] && (!cell || e.cell)) return e[lang];
+    for (var i = 0; i < pats.length; i++) {
+      var p = pats[i];
+      if (cell && !p.cell) continue;
+      if (!p[lang]) continue;
+      var m = p.re.exec(k);
+      if (!m) continue;
+      var val = {};
+      p.order.forEach(function (n, j) { val[n] = t(m[j + 1]); });
+      return p[lang].replace(/\{(\d)\}/g, function (all, n) { return val[n] != null ? val[n] : all; });
     }
     return s;
   }
@@ -104,9 +147,15 @@
   function doText(n) {
     var cur = n.nodeValue, src;
     if (mine.has(n) && mine.get(n) === cur) src = orig.get(n);
-    else { src = cur; orig.set(n, cur); }
+    else {
+      // a new text; if it is already a translation (a table header DataTables copied), use its English
+      var back = rev[norm(cur)];
+      src = back && !dict[norm(cur)] ? back : cur;
+      orig.set(n, src);
+    }
     if (!norm(src)) return;
-    var out = t(src);
+    var p = n.parentElement;
+    var out = t(src, !!(p && p.closest("tbody")));
     if (out !== src) {
       // keep the spaces around the text, so it still sits apart from its neighbours
       var lead = /^\s*/.exec(src)[0], trail = /\s*$/.exec(src)[0];
@@ -174,6 +223,187 @@
                                       attributes: true, attributeFilter: ATTRS });
     addSwitcher();
     setInterval(addSwitcher, 1000);
+    charts(false);
+    setInterval(function () { charts(false); }, 700);
+  }
+
+  // ---- charts: their titles, axis names, series names and tooltips -----------------
+  var MONTHS = {
+    fr: ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
+    ko: ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+  };
+  var SHORT = {
+    fr: ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."],
+    ko: MONTHS.ko
+  };
+  var hcLangEn = null, hcHooked = false;
+
+  function arr(x) { return x == null ? [] : (Array.isArray(x) ? x : [x]); }
+
+  // the English of a Highcharts chart, from the options it was made with
+  function hcRead(o) {
+    var tt = function (a) { return a && a.title ? a.title.text : null; };
+    return {
+      title: o.title ? o.title.text : null, subtitle: o.subtitle ? o.subtitle.text : null,
+      x: arr(o.xAxis).map(tt), y: arr(o.yAxis).map(tt),
+      xdt: arr(o.xAxis).map(function (a) { return !!(a && a.type === "datetime"); }),
+      s: arr(o.series).map(function (x) { return x ? x.name : null; }),
+      hf: o.tooltip ? o.tooltip.headerFormat : null, pf: o.tooltip ? o.tooltip.pointFormat : null,
+      xf: o.tooltip ? o.tooltip.xDateFormat : null
+    };
+  }
+
+  // a Highcharts format ("<b>Offspring: {point.x}</b>") with its words translated
+  function hcFormat(f) {
+    if (f == null) return f;
+    // every run of plain text outside tags and {placeholders}: "Offspring: ", "Density"
+    return f.replace(/<[^>]*>|\{[^}]*\}|[^<{]+/g, function (part) {
+      if (/^[<{]/.test(part) || !norm(part)) return part;
+      var o = t(part);
+      if (o === part) return part;
+      return /^\s*/.exec(part)[0] + o + (/\s$/.test(part) ? " " : "");
+    });
+  }
+
+  function hcWant(en) {
+    var o = {}, tr = function (v) { return v == null ? v : t(v); };
+    if (en.title != null) o.title = { text: tr(en.title) };
+    if (en.subtitle != null) o.subtitle = { text: tr(en.subtitle) };
+    var ko = lang === "ko";
+    o.xAxis = en.x.map(function (v, i) {
+      var a = v == null ? {} : { title: { text: tr(v) } };
+      if (en.xdt[i] && ko) a.dateTimeLabelFormats = { day: "%b %e일", week: "%b %e일", month: "%Y년 %b", year: "%Y년" };
+      return a;
+    });
+    o.yAxis = en.y.map(function (v) { return v == null ? {} : { title: { text: tr(v) } }; });
+    o.series = en.s.map(function (v) { return v == null ? {} : { name: tr(v) }; });
+    if (en.hf != null || en.pf != null || en.xf != null) {
+      o.tooltip = {};
+      if (en.hf != null) o.tooltip.headerFormat = hcFormat(en.hf);
+      if (en.pf != null) o.tooltip.pointFormat = hcFormat(en.pf);
+      if (en.xf != null) o.tooltip.xDateFormat = ko && en.xf === "%d %b %Y" ? "%Y년 %b %e일" : en.xf;
+    }
+    return o;
+  }
+
+  function hcSetLang(H) {
+    if (!hcLangEn) {
+      var L = H.getOptions().lang || {};
+      hcLangEn = { months: L.months, shortMonths: L.shortMonths };
+    }
+    H.setOptions({ lang: lang === "en" ? hcLangEn : { months: MONTHS[lang], shortMonths: SHORT[lang] } });
+  }
+
+  function hcHook(H) {
+    if (hcHooked || !H || !H.addEvent || !H.Chart) return;
+    hcHooked = true;
+    hcSetLang(H);
+    // a new chart is made in the current language, so its layout fits the words
+    H.addEvent(H.Chart, "init", function (e) {
+      try {
+        var uo = e && e.args && e.args[0];
+        if (!uo) return;
+        var en = hcRead(uo);
+        this.__epxEn = en;
+        this.__epxLang = lang;
+        if (lang === "en") return;
+        var w = hcWant(en);
+        if (w.title && uo.title) uo.title.text = w.title.text;
+        if (w.subtitle && uo.subtitle) uo.subtitle.text = w.subtitle.text;
+        [["xAxis", w.xAxis], ["yAxis", w.yAxis]].forEach(function (p) {
+          arr(uo[p[0]]).forEach(function (a, i) {
+            if (!a) return;
+            if (a.title && p[1][i].title) a.title.text = p[1][i].title.text;
+            if (p[1][i].dateTimeLabelFormats) a.dateTimeLabelFormats = p[1][i].dateTimeLabelFormats;
+          });
+        });
+        arr(uo.series).forEach(function (x, i) { if (x && w.series[i].name != null) x.name = w.series[i].name; });
+        if (w.tooltip && uo.tooltip) for (var k in w.tooltip) uo.tooltip[k] = w.tooltip[k];
+      } catch (err) { /* the chart stays in English */ }
+    });
+  }
+
+  function hcCharts(all) {
+    var H = window.Highcharts;
+    if (!H || !H.charts) return;
+    hcHook(H);
+    if (all) hcSetLang(H);
+    H.charts.forEach(function (c) {
+      if (!c || !c.options || c.__epxLang === lang) return;
+      try {
+        if (!c.__epxEn) c.__epxEn = hcRead(c.userOptions || {});
+        var w = hcWant(c.__epxEn);
+        if (lang === "en") {
+          // back to the chart's own date formats
+          w.xAxis.forEach(function (a, i) {
+            if (c.__epxEn.xdt[i]) a.dateTimeLabelFormats = (c.__epxDtf && c.__epxDtf[i]) || {};
+          });
+        } else if (lang === "ko" && !c.__epxDtf) {
+          c.__epxDtf = c.xAxis.map(function (a) { return JSON.parse(JSON.stringify(a.options.dateTimeLabelFormats || {})); });
+        }
+        c.__epxLang = lang;
+        c.update(w, true, false, false);
+      } catch (err) { /* leave it as it is */ }
+    });
+  }
+
+  // Plotly (the trace plots): the title, legend title and axis titles
+  var PL_KEYS = ["title.text", "legend.title.text"];
+  function get(o, path) { return path.split(".").reduce(function (x, k) { return x == null ? x : x[k]; }, o); }
+  function plCharts() {
+    if (!window.Plotly) return;
+    document.querySelectorAll(".js-plotly-plot").forEach(function (gd) {
+      var L = gd.layout;
+      if (!L) return;
+      var st = gd.__epx || (gd.__epx = {});
+      var keys = PL_KEYS.slice();
+      Object.keys(L).forEach(function (k) { if (/^[xy]axis\d*$/.test(k)) keys.push(k + ".title.text"); });
+      var upd = {}, any = false;
+      keys.forEach(function (k) {
+        var cur = get(L, k);
+        if (typeof cur !== "string" || !cur) return;
+        var rec = st[k];
+        if (!rec || rec[1] !== cur) rec = st[k] = [cur, cur];   // a new drawing: its text is English
+        // keep any <b>…</b> around the words
+        var m = /^((?:<[^>]+>)*)([^<>]*)((?:<[^>]+>)*)$/.exec(rec[0]);
+        var want = m ? m[1] + t(m[2]) + m[3] : t(rec[0]);
+        if (want !== cur) { upd[k] = want; any = true; }
+        rec[1] = want;
+      });
+      if (any) { try { window.Plotly.relayout(gd, upd); } catch (e) {} }
+    });
+  }
+
+  // vis-network (the transmission networks): the words in the boxes and their tooltips
+  function visCharts() {
+    document.querySelectorAll(".visNetwork").forEach(function (el) {
+      var w = el.id && window.HTMLWidgets && window.HTMLWidgets.find ? window.HTMLWidgets.find("#" + el.id) : null;
+      var net = el.chart || (w && w.network);
+      if (!net || !net.body || !net.body.data || !net.body.data.nodes) return;
+      var ds = net.body.data.nodes, st = el.__epx || (el.__epx = {}), upd = [];
+      ds.forEach(function (n) {
+        var rec = st[n.id] || {}, u = { id: n.id }, any = false;
+        ["label", "title"].forEach(function (k) {
+          var cur = n[k];
+          if (typeof cur !== "string") return;
+          if (!rec[k] || rec[k][1] !== cur) rec[k] = [cur, cur];
+          var want = k === "title" ? cur.indexOf("<br>") >= 0
+            ? rec[k][0].split("<br>").map(function (x) { return t(x); }).join("<br>") : t(rec[k][0])
+            : t(rec[k][0]);
+          if (want !== cur) { u[k] = want; any = true; }
+          rec[k][1] = want;
+        });
+        st[n.id] = rec;
+        if (any) upd.push(u);
+      });
+      if (upd.length) { try { ds.update(upd); } catch (e) {} }
+    });
+  }
+
+  function charts(all) {
+    try { hcCharts(all); } catch (e) {}
+    try { plCharts(); } catch (e) {}
+    try { visCharts(); } catch (e) {}
   }
 
   // ---- the switcher in the top bar: a small button that opens a list ---------------
@@ -206,6 +436,7 @@
     }
     mark();
     walk(document.body);
+    charts(true);
     document.dispatchEvent(new CustomEvent("epx:lang", { detail: l }));
   }
 
@@ -249,15 +480,17 @@
   }
 
   // ---- start: the last table at once (if any), then the current one ---------------------
-  try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) dict = c; } catch (e) {}
+  try { var c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) use(c); } catch (e) {}
 
   var me = document.currentScript || [].slice.call(document.scripts).filter(function (s) { return /epiparam-i18n\.js/.test(s.src); })[0];
   var csv = me ? me.src.replace("epiparam-i18n.js", "translations.csv") : "epiparam-ux/translations.csv";
   fetch(csv, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
     .then(function (text) {
-      dict = load(parseCSV(text));
-      try { localStorage.setItem(CACHE, JSON.stringify(dict)); } catch (e) {}
+      var rows = load(parseCSV(text));
+      use(rows);
+      try { localStorage.setItem(CACHE, JSON.stringify(rows)); } catch (e) {}
       if (lang !== "en") walk(document.body);
+      charts(true);
       document.dispatchEvent(new CustomEvent("epx:lang", { detail: lang }));
     })
     .catch(function () { /* no table: the app stays in English */ });
