@@ -139,7 +139,7 @@
 
   function skipped(e) {
     if (!e || !e.closest) return false;
-    if (e.closest(SKIP)) return true;
+    if (e.closest(SKIP) || e.closest("[data-epx-en]")) return true;
     var s = e.closest("svg");
     return !!(s && !s.closest(".epx-il"));
   }
@@ -165,6 +165,16 @@
     mine.set(n, out);
   }
 
+  // an element whose English is in data-epx-en, with <sub>…</sub> in it (R<sub>t</sub>):
+  // translated as a whole, then drawn with a real subscript, in HTML or in SVG
+  function paint(e) {
+    var out = t(e.getAttribute("data-epx-en"));
+    var sub = e instanceof SVGElement ? '<tspan baseline-shift="sub" font-size="75%">$1</tspan>' : "<sub>$1</sub>";
+    var html = String(out).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/&lt;sub&gt;(.*?)&lt;\/sub&gt;/g, sub);
+    if (e.__epxHtml !== html) { e.innerHTML = html; e.__epxHtml = html; }
+  }
+
   function doAttrs(e) {
     for (var i = 0; i < ATTRS.length; i++) {
       var a = ATTRS[i], cur = e.getAttribute(a);
@@ -181,10 +191,12 @@
   function walk(root) {
     if (!root) return;
     if (root.nodeType === 3) { if (!skipped(root.parentElement)) doText(root); return; }
+    if (root.nodeType === 1 && root.hasAttribute("data-epx-en")) { paint(root); return; }
     if (root.nodeType !== 1 || skipped(root)) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         if (n.nodeType === 3) return NodeFilter.FILTER_ACCEPT;
+        if (n.hasAttribute("data-epx-en")) { paint(n); return NodeFilter.FILTER_REJECT; }
         if (n.matches(SKIP) || (n.tagName.toLowerCase() === "svg" && !n.closest(".epx-il"))) return NodeFilter.FILTER_REJECT;
         doAttrs(n);
         return NodeFilter.FILTER_SKIP;

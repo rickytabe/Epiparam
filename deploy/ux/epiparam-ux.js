@@ -541,11 +541,13 @@
       pane.setAttribute("role", "tabpanel");
       pane.setAttribute("data-epx-art", key);
       var art = el("div", "epx-learn-art"), body = el("div", "epx-learn-text");
-      var h = el("h3"); h.textContent = info.title; body.appendChild(h);
+      // a text with <sub>…</sub> in it is drawn (and translated) by epiparam-i18n.js
+      var put = function (n, t) { if (/</.test(t)) n.setAttribute("data-epx-en", t); n.textContent = t.replace(/<\/?sub>/g, ""); return n; };
+      var h = put(el("h3"), info.title); body.appendChild(h);
       info.paras.forEach(function (p) {
         var para = el("p");
-        if (Array.isArray(p)) { var b = el("strong"); b.textContent = p[0]; para.appendChild(b); para.appendChild(document.createTextNode(". ")); para.appendChild(el("span", null, p[1])); }
-        else para.textContent = p;
+        if (Array.isArray(p)) { para.appendChild(put(el("strong"), p[0])); para.appendChild(document.createTextNode(". ")); para.appendChild(put(el("span"), p[1])); }
+        else put(para, p);
         body.appendChild(para);
       });
       var tip = el("p", "epx-learn-tip"); tip.textContent = "Click the drawing to replay it."; body.appendChild(tip);

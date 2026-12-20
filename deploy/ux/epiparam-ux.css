@@ -174,6 +174,9 @@ html.shiny-busy .chart-stage[data-epx-ph]:not([data-epx-hint])::before,
 .epx-il .fx { opacity: 0; transition: opacity .5s; }
 .epx-il .fx.on { opacity: 1; }
 .epx-il .gone { opacity: 0 !important; }
+.epx-il .vir-body, .epx-il .vir-sp circle { fill: var(--il-infected); }
+.epx-il .vir-sp line { stroke: var(--il-infected); stroke-width: 3; stroke-linecap: round; }
+.epx-il .vir-in { fill: #FFFFFF; opacity: .55; }
 .epx-il .pt { fill: var(--il-infected); opacity: 0; transform: translate(0, 0); transition: transform 1.6s ease-in-out, opacity .3s; }
 .epx-il .pt.on { opacity: 1; transform: translate(var(--dx), -6px); }
 .epx-il .track { fill: var(--il-bar); opacity: .16; }

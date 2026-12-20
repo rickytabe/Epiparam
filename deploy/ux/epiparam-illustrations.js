@@ -27,12 +27,30 @@
     });
     return o;
   }
+  // a pathogen (a virus particle, red), centred near (x, y) like a person's head
+  // and shoulders; from `at` to `gone` (ms) particles of it travel to the right
+  function pathogen(x, y, s, at, gone) {
+    var sp = "";
+    for (var i = 0; i < 8; i++) {
+      var c = Math.cos(i * Math.PI / 4), d = Math.sin(i * Math.PI / 4), f = function (v) { return v.toFixed(1); };
+      sp += '<line x1="' + f(16 * c) + '" y1="' + f(16 * d) + '" x2="' + f(23 * c) + '" y2="' + f(23 * d) + '"/>' +
+            '<circle cx="' + f(25 * c) + '" cy="' + f(25 * d) + '" r="3.4"/>';
+    }
+    return '<g class="vir" transform="translate(' + x + ',' + (y - 10) + ') scale(' + s + ')">' +
+      '<g class="vir-sp">' + sp + '</g><circle class="vir-body" r="16"/>' +
+      '<circle class="vir-in" cx="-5" cy="-4" r="3"/><circle class="vir-in" cx="5" cy="5" r="2.4"/></g>' +
+      particles(x + 35, y - 5, 230, at, gone);
+  }
   function link(x1, y1, x2, y2, at) {
     return '<line class="ln" pathLength="1" data-at="' + at + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
   }
+  // a label; one with <sub>…</sub> in it is drawn (and translated) by epiparam-i18n.js
+  function attr(t) { return t.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function text(x, y, t, cls, at, gone) {
+    var rich = /</.test(t);
     return '<text class="' + (cls || "") + '" x="' + x + '" y="' + y + '" text-anchor="middle"' +
-      (at ? ' data-at="' + at + '"' : '') + (gone ? ' data-gone="' + gone + '"' : '') + '>' + t + '</text>';
+      (at ? ' data-at="' + at + '"' : '') + (gone ? ' data-gone="' + gone + '"' : '') +
+      (rich ? ' data-epx-en="' + attr(t) + '">' + attr(t).replace(/&lt;\/?sub&gt;/g, "") : '>' + t) + '</text>';
   }
   function timeline(title, left, right, at, dur) {
     return '<rect class="track" x="150" y="230" width="380" height="8" rx="4"/>' +
@@ -45,20 +63,20 @@
   }
 
   var ART = {
-    // infection, then a clock runs through the incubation period, then symptoms
+    // exposure to a pathogen, then a clock runs through the incubation period, then symptoms
     incubation: { total: 9000, html: svg(282, "Animation of the incubation period: exposure to a pathogen, then symptoms days later",
-      pathogen(170, 95, 1.4, 600, 2400) + 
+      pathogen(170, 95, 1.4, 600, 2400) +
       person(470, 95, 1.4, "host", 6200) + symptoms(470, 95, 1.4, 6800) +
       '<circle class="clock" cx="340" cy="150" r="13"/><line class="hand" style="--dur:3600ms" data-at="2600" x1="340" y1="150" x2="340" y2="141"/>' +
-      text(170, 180, "Exposure to Pathogen") +
+      text(170, 180, "Exposure to pathogen") +
       text(470, 180, "Infected, no symptoms yet", "", null, 6200) + text(470, 180, "Symptoms appear", "fx", 6400) +
-      timeline("Incubation period", "Infection", "Symptom onset", 2600, 3600)) },
+      timeline("Incubation period", "Exposure", "Symptom onset", 2600, 3600)) },
 
     // the Bayesian version: the exposure time is not known exactly, only a
     // window (e.g. 20 or 21 February). The model tries every time inside it,
     // so several possible incubation periods run to the same symptom onset.
     incubationBayes: { total: 10000, html: svg(320, "Animation of the Bayesian incubation period: the exposure time is only known to lie in a window, so every possible time in it is weighed",
-      pathogen(170, 95, 1.4, 600, 2400) + 
+      pathogen(170, 95, 1.4, 600, 2400) +
       person(470, 95, 1.4, "host", 6400) + symptoms(470, 95, 1.4, 7000) +
       '<circle class="clock" cx="340" cy="150" r="13"/><line class="hand" style="--dur:3400ms" data-at="3000" x1="340" y1="150" x2="340" y2="141"/>' +
       text(170, 180, "Exposure to pathogen") +
@@ -129,7 +147,7 @@
       person(330, 86, 0.75, "host", 1700) + person(330, 194, 0.75, "host", 1700) +
       person(530, 52, 0.75, "host", 3900) + person(530, 114, 0.75, "host", 3900) +
       person(530, 168, 0.75, "host", 3900) + person(530, 230, 0.75, "host", 3900) +
-      text(130, 272, "Generation 1 (Index case)") + text(330, 272, "Generation 2") + text(530, 272, "Generation 3") +
+      text(130, 272, "Generation 1 (index case)") + text(330, 272, "Generation 2") + text(530, 272, "Generation 3") +
       text(340, 22, "Each case infects about 2 others (R<sub>t</sub> ≈ 2)", "ttl")) },
 
     // superspreading: most cases infect 0 or 1; one infects many
@@ -150,25 +168,25 @@
   // string per paragraph ([label, text] = a paragraph that starts with a bold label)
   var LEARN = {
     incubation: { title: "The incubation period", paras: [
-      "The incubation period is defined as the time interval between exposure to an infectious pathogen and the onset of the first clinical signs or symptoms of disease.For incubation-period estimation using Maximum Likelihood Estimation (MLE), the time of exposure and the time of symptom onset are used to derive the duration of incubation. When a single, precisely known exposure date or time is available for an individual, the observed incubation period is calculated as the interval between the exposure time and symptom-onset time",
-      ["How EpiParam estimates it", "Across multiple cases with known exposure and symptom-onset times, these observed incubation periods are used to estimate the parameters of a specified probability distribution, such as the log-normal, Weibull, or gamma distribution. MLE identifies the parameter values that maximize the likelihood of observing the incubation periods recorded in the dataset. The fitted distribution can then be used to estimate epidemiologically relevant quantities, including the mean, median, selected percentiles (e.g., 2.5th and 97.5th percentiles), and corresponding confidence intervals of the incubation-period distribution. The model statistics (AIC, BIC, log-likelihood) show which distribution describes the data best."],
+      "The incubation period is defined as the time interval between exposure to an infectious pathogen and the onset of the first clinical signs or symptoms of disease. For incubation-period estimation using maximum likelihood estimation (MLE), the time of exposure and the time of symptom onset are used to derive the duration of incubation. When a single, precisely known exposure date or time is available for an individual, the observed incubation period is calculated as the interval between the exposure time and the symptom-onset time.",
+      ["How EpiParam estimates it", "Across multiple cases with known exposure and symptom-onset times, these observed incubation periods are used to estimate the parameters of a specified probability distribution, such as the log-normal, Weibull, or gamma distribution. MLE identifies the parameter values that maximize the likelihood of observing the incubation periods recorded in the dataset. The fitted distribution can then be used to estimate epidemiologically relevant quantities, including the mean, median, selected percentiles (e.g., the 2.5th and 97.5th percentiles), and the corresponding confidence intervals of the incubation-period distribution. The model statistics (AIC, BIC, log-likelihood) show which distribution describes the data best."],
       ["Why it matters", "It sets how long contacts should be followed up or quarantined, and how far back to look for the source of an infection."]] },
     incubationBayes: { title: "The incubation period, when the time of exposure is uncertain", paras: [
-      "Often In many outbreak investigations, however, the exact time of infection is unknown. Instead, only an exposure window can be identified. For example, a case may have attended an event on 20 and 21 February and subsequently developed symptoms, but it may be impossible to determine exactly when during this period infection occurred. Simply assigning the midpoint of the exposure window as the infection time would ignore this uncertainty and could introduce bias into the estimated incubation period. A Bayesian approach explicitly incorporates this uncertainty by treating the actual infection time as an unknown (latent) quantity within the reported exposure window. Prior assumptions about the incubation-period distribution and, where appropriate, the probability of infection at different times within the exposure window are combined with the observed exposure and symptom-onset data. Bayesian inference then produces a posterior distribution for the incubation-period parameters. The resulting posterior distribution can be summarized using measures such as the posterior median or mean, credible intervals, and relevant percentiles of the incubation-period distribution.",
+      "In many outbreak investigations, however, the exact time of infection is unknown. Instead, only an exposure window can be identified. For example, a case may have attended an event on 20 and 21 February and subsequently developed symptoms, but it may be impossible to determine exactly when during this period infection occurred. Simply assigning the midpoint of the exposure window as the infection time would ignore this uncertainty and could introduce bias into the estimated incubation period. A Bayesian approach explicitly incorporates this uncertainty by treating the actual infection time as an unknown (latent) quantity within the reported exposure window. Prior assumptions about the incubation-period distribution and, where appropriate, the probability of infection at different times within the exposure window are combined with the observed exposure and symptom-onset data. Bayesian inference then produces a posterior distribution for the incubation-period parameters. The resulting posterior distribution can be summarized using measures such as the posterior median or mean, credible intervals, and relevant percentiles of the incubation-period distribution.",
       ["How EpiParam estimates it", "A Bayesian model (Stan, MCMC sampling) treats each case's true exposure time as unknown and lets it lie anywhere inside that case's window, every position being equally likely beforehand. The exposure times and the incubation distribution are estimated simultaneously, so the width of each window is considered and reflected in the result."],
       ["Reading the result", "Estimates are posterior medians with 95% credible intervals. The trace plots and the convergence check (Rhat, n_eff, divergences) show whether the sampling worked."]] },
     serial: { title: "The serial interval", paras: [
       "The serial interval is the time between the onset of symptoms in an infector (primary case) and the onset of symptoms in the person they infect (secondary case). The serial interval may occasionally be negative (the infectee falls ill first), particularly when pre-symptomatic transmission occurs and the secondary case develops symptoms before the infector.",
-      ["How EpiParam estimates it", "Normal, Weibull, Gamma and Lognormal distributions are fitted by maximum likelihood to the intervals of all infector–infectee pairs. When the serial interval is zero or negative; then only the Normal distribution is fitted, as the other distributions allow positive values only."],
-      ["Why it matters", "The serial interval is needed to estimate the reproduction number, Rt from daily case counts, and its used on the Rt page in application."]] },
+      ["How EpiParam estimates it", "Normal, Weibull, Gamma and Lognormal distributions are fitted by maximum likelihood to the intervals of all infector–infectee pairs. When a serial interval is zero or negative, only the Normal distribution is fitted, as the other distributions allow positive values only."],
+      ["Why it matters", "The serial interval is needed to estimate the reproduction number, R<sub>t</sub>, from daily case counts; the R<sub>t</sub> page of the application uses it for this."]] },
     serialBayes: { title: "The serial interval, when onset dates are uncertain", paras: [
-      "Symptoms exact onset dates for both infector and infectee may not always be known: a person may only remember that they fell ill \"over the weekend\". Then both ends of the serial interval, the infector's onset and the infectee's onset, are known only as a window.",
+      "The exact symptom onset dates of the infector and the infectee may not always be known: a person may only remember that they fell ill \"over the weekend\". Then both ends of the serial interval, the infector's onset and the infectee's onset, are known only as a window.",
       ["How EpiParam estimates it", "A Bayesian model (Stan, MCMC sampling) lets each onset lie anywhere inside its window and estimates the serial interval distribution (Normal, Weibull, Gamma or Lognormal) together with them. Pairs are linked by matching each case's 'Source of infection' to the infector's ID."],
       ["Reading the result", "Estimates are posterior medians with 95% credible intervals. The trace plots and the convergence check (Rhat, n_eff, divergences) show whether the sampling worked."]] },
     rt: { title: "The time-varying reproduction number, R<sub>t</sub>", paras: [
       "R<sub>t</sub> is the average number of people that one case infects at a given time. Above 1, each case leads to more than one new case and the epidemic grows; below 1, it shrinks.",
       ["How EpiParam estimates it", "With the method of Cori et al. (2013), using the EpiEstim package, over sliding windows of the length you choose. Cases are counted by date of symptom onset, and the serial interval comes from the Serial Interval page or is entered by hand."],
-      ["Reading the result", "Follow how Rt moves over time, and above all when it crosses 1: that is when control measures start, or stop, working."]] },
+      ["Reading the result", "Follow how R<sub>t</sub> moves over time, and above all when it crosses 1: that is when control measures start, or stop, working."]] },
     k: { title: "Superspreading: the dispersion parameter k", paras: [
       "Not every case spreads an infection equally. Many cases infect nobody, while a few infect many: these are superspreaders. The dispersion parameter k measures how uneven transmission is; the smaller k (below about 1), the more the spread depends on a few cases.",
       ["How EpiParam estimates it", "EpiParam counts how many people each case infected and fits a negative binomial distribution to these counts. Its mean is the reproduction number, and its dispersion is k."],
