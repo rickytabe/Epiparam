@@ -207,15 +207,28 @@ window when there is room for it, so it never covers a control */
 display: flow-root;
 position: relative;
 min-height: 100%;
-padding-bottom: 80px;
+padding-bottom: 20px;
 }
 
 .section.sidebar .shiny-image-output {
-position: absolute;
-left: 0;
-bottom: 10px;
-width: auto !important;
-height: auto !important;
+  position: relative !important;
+  display: block !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  margin-top: 35px !important;
+  margin-bottom: 20px !important;
+  text-align: center;
+}
+
+.section.sidebar .shiny-image-output img {
+  display: block !important;
+  width: 210px !important;
+  max-width: 90% !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  background: transparent !important;
 }
 
 a {
