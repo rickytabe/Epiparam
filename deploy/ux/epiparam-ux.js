@@ -583,6 +583,178 @@
     });
   }
 
+  // ---- "Tutorials" in the top bar ---------------------------------------------------
+  // A button before the language switch opens a window with the animated guide, the
+  // YouTube tutorial and the guideline slides. Everything it shows is in deploy/ux/tutorials:
+  // replace a file there (same name) to update it. chapters.json = the video's chapters.
+  var YOUTUBE_URL = "https://youtu.be/-3PUBYOibos";
+  var TUTO_BASE = ((ME && ME.src) || "epiparam-ux/epiparam-ux.js").replace(/epiparam-ux\.js.*$/, "tutorials/");
+  var TUTO_V = (/\?.*$/.exec((ME && ME.src) || "") || [""])[0];
+  var PLAY = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>';
+  var DOWN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>';
+  var tuto, tutoFrom;
+
+  // Keep the page and every side panel right below the header. flexdashboard does this only
+  // when the server goes idle, and only for the first page's side panel.
+  function fitBelowHeader() {
+    var bar = document.querySelector(".navbar");
+    if (!bar || window.innerWidth < 768) return;
+    var h = bar.getBoundingClientRect().height, changed = false;
+    if (Math.abs(parseFloat(getComputedStyle(document.body).paddingTop) - h - 8) > 1) {
+      document.body.style.paddingTop = h + 8 + "px"; changed = true;
+    }
+    [].forEach.call(document.querySelectorAll(".section.sidebar"), function (side) {
+      if (Math.abs((parseFloat(side.style.top) || 0) - h) > 1) { side.style.top = h + "px"; changed = true; }
+    });
+    if (changed) window.dispatchEvent(new Event("resize")); // the charts refit to the new height
+  }
+  // The symbols in the window titles are drawn by MathJax, which comes from another website:
+  // where that is slow or blocked, the titles would read "\\(R_t\\)". Write them as plain text.
+  function plainTitleSymbols() {
+    [].forEach.call(document.querySelectorAll(".navbar .navbar-left .math"), function (m) {
+      var tex = m.querySelector("script[type^='math/tex']");
+      var p = /^\s*(?:\\\()?\s*([A-Za-z])(?:_\{?(\w+)\}?)?\s*(?:\\\))?\s*$/.exec(tex ? tex.textContent : m.textContent);
+      if (!p) return;
+      var sym = el("i", "epx-symbol", p[1]);
+      if (p[2]) sym.appendChild(el("sub", null, p[2]));
+      m.parentNode.replaceChild(sym, m);
+    });
+  }
+  function watchHeader() {
+    var bar = document.querySelector(".navbar");
+    if (!bar) return;
+    plainTitleSymbols();
+    if (!bar.epxWatched && window.ResizeObserver) {
+      bar.epxWatched = true;
+      new ResizeObserver(function () { requestAnimationFrame(fitBelowHeader); }).observe(bar);
+    }
+    var head = bar.querySelector(".navbar-header");
+    if (head && !bar.querySelector(".epx-tagline")) {
+      head.insertAdjacentElement("afterend", el("div", "epx-tagline", "Epidemiological parameter estimation"));
+    }
+    fitBelowHeader();
+  }
+
+  // Skipping ahead needs a server that can send part of a file. Nginx can (the live site);
+  // the app on its own (run_with_ux.R) cannot, so there the whole video is loaded first.
+  var wantedStart = 0, wholeVideo = false; // the last part chosen; true once the whole video is being loaded
+  var guideUrl = ""; // the video chosen now (English or Korean voice)
+  function playFrom(video, start) {
+    wantedStart = start;
+    if (wholeVideo && !video.readyState) return; // still loading: it starts at wantedStart
+    var go = function () {
+      video.currentTime = wantedStart;
+      video.play().catch(function () {});
+      if (wholeVideo || wantedStart < 1) return;
+      // without that support the browser quietly goes back to the beginning
+      setTimeout(function () {
+        if (wholeVideo || video.currentTime >= wantedStart - 1) return;
+        var url = guideUrl;
+        wholeVideo = true;
+        video.removeAttribute("src"); video.load(); // stop the first download, or the second one waits for it
+        fetch(url, { cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) {
+          if (url !== guideUrl) return;
+          video.addEventListener("loadedmetadata", go, { once: true });
+          video.src = URL.createObjectURL(b);
+        }).catch(function () { if (url === guideUrl) { wholeVideo = false; video.src = url; } });
+      }, 1200);
+    };
+    if (video.readyState > 0) go();
+    else { video.addEventListener("loadedmetadata", go, { once: true }); video.load(); video.play().catch(function () {}); }
+  }
+
+  function buildTutorials() {
+    tuto = el("div", "epx-tuto");
+    tuto.setAttribute("role", "dialog");
+    tuto.setAttribute("aria-modal", "true");
+    tuto.setAttribute("aria-labelledby", "epx-tuto-title");
+    tuto.innerHTML = '<div class="epx-tuto-box" tabindex="-1">' +
+      '<div class="epx-tuto-head"><h2 id="epx-tuto-title">Tutorials</h2><button type="button" class="epx-tuto-close" aria-label="Close">&times;</button></div>' +
+      '<div class="epx-tuto-body">' +
+        '<section class="epx-tuto-guide"><h3>Animated step-by-step guide</h3><p>With subtitles. Choose a part to go straight to it.</p>' +
+          '<div class="epx-tuto-voices"><button type="button" data-voice="en">English voice</button><button type="button" data-voice="ko">Korean voice</button></div>' +
+          '<video controls playsinline preload="none"></video>' +
+          '<div class="epx-tuto-chapters"></div></section>' +
+        '<div class="epx-tuto-side">' +
+          '<section><h3>Video tutorial on YouTube</h3><p>A full walk-through of EpiParam, with explanations.</p>' +
+            '<a class="epx-tuto-btn" href="' + YOUTUBE_URL + '" target="_blank" rel="noopener">' + PLAY + '<span>Watch on YouTube</span></a></section>' +
+          '<section><h3>EpiParam guidelines</h3><p>Step-by-step slides (PowerPoint) to read or print.</p>' +
+            '<a class="epx-tuto-btn epx-tuto-alt" download href="' + TUTO_BASE + 'EpiParam_guidelines_English.pptx">' + DOWN + '<span>English version</span></a>' +
+            '<a class="epx-tuto-btn epx-tuto-alt" download href="' + TUTO_BASE + 'EpiParam_guidelines_Korean.pptx">' + DOWN + '<span>Korean version</span></a></section>' +
+        '</div></div></div>';
+    document.body.appendChild(tuto);
+    var video = tuto.querySelector("video"), list = tuto.querySelector(".epx-tuto-chapters");
+    tuto.addEventListener("click", function (e) { if (e.target === tuto || e.target.closest(".epx-tuto-close")) closeTutorials(); });
+    document.addEventListener("keydown", function (e) {
+      if (!tuto.classList.contains("open")) return;
+      if (e.key === "Escape" && !document.fullscreenElement) closeTutorials();
+      if (e.key !== "Tab") return;
+      // keep the keyboard inside the window while it is open
+      var f = [].slice.call(tuto.querySelectorAll("button, a[href], video")), a = document.activeElement;
+      if (e.shiftKey && (a === f[0] || !tuto.contains(a))) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (a === f[f.length - 1] || !tuto.contains(a))) { e.preventDefault(); f[0].focus(); }
+    });
+    var chapters = [];
+    video.addEventListener("timeupdate", function () {
+      [].forEach.call(list.children, function (b, i) {
+        b.classList.toggle("active", video.currentTime >= chapters[i].start - .05 && (i === chapters.length - 1 || video.currentTime < chapters[i + 1].start - .05));
+      });
+    });
+    function showChapters(found) {
+      chapters = found;
+      list.textContent = "";
+      chapters.forEach(function (c) {
+        var b = el("button"); b.type = "button";
+        b.appendChild(el("span", "epx-tuto-time", Math.floor(c.start / 60) + ":" + ("0" + Math.floor(c.start % 60)).slice(-2)));
+        b.appendChild(el("span", null, c.title));
+        b.addEventListener("click", function () { playFrom(video, c.start); });
+        list.appendChild(b);
+      });
+    }
+    // guide.* is the video with the English voice, guide_ko.* the one with the Korean voice
+    function chooseVoice(voice) {
+      var name = voice === "ko" ? "_ko" : "", url = TUTO_BASE + "guide" + name + ".mp4" + TUTO_V;
+      if (url === guideUrl) return;
+      video.pause();
+      guideUrl = url; wantedStart = 0; wholeVideo = false;
+      video.poster = TUTO_BASE + "guide" + name + ".jpg" + TUTO_V;
+      video.src = url;
+      [].forEach.call(tuto.querySelectorAll("[data-voice]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-voice") === voice)); });
+      fetch(TUTO_BASE + "chapters" + name + ".json" + TUTO_V).then(function (r) { return r.json(); })
+        .then(function (found) { if (url === guideUrl) showChapters(found); }).catch(function () {});
+    }
+    tuto.querySelector(".epx-tuto-voices").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-voice]");
+      if (b) chooseVoice(b.getAttribute("data-voice"));
+    });
+    // people using the app in Korean get the Korean voice first
+    function voiceOfPage() { var i = window.EpiParamI18n; chooseVoice(i && i.lang() === "ko" ? "ko" : "en"); }
+    voiceOfPage();
+    if (window.jQuery) window.jQuery(document).on("epx:lang", function () { if (!video.currentTime) voiceOfPage(); });
+  }
+  function openTutorials(e) {
+    if (e) e.preventDefault();
+    if (!tuto) buildTutorials();
+    tutoFrom = document.activeElement;
+    tuto.classList.add("open");
+    document.body.classList.add("epx-tuto-open");
+    tuto.querySelector(".epx-tuto-box").focus();
+  }
+  function closeTutorials() {
+    tuto.classList.remove("open");
+    document.body.classList.remove("epx-tuto-open");
+    tuto.querySelector("video").pause();
+    if (tutoFrom && tutoFrom.focus) tutoFrom.focus();
+  }
+  function addTutorialsLink() {
+    var lang = document.querySelector(".navbar .epx-lang");
+    if (!lang || document.querySelector(".epx-tuto-link")) return;
+    var li = el("li", "nav-item epx-tuto-link");
+    li.innerHTML = '<button type="button">' + PLAY + "<span>Tutorials</span></button>";
+    li.firstChild.addEventListener("click", openTutorials);
+    lang.parentNode.insertBefore(li, lang);
+  }
+
   function hook() {
     var $ = window.jQuery;
     if (!$) return setTimeout(hook, 50);
@@ -593,8 +765,8 @@
       if (SLOW_DOWNLOADS.test(this.id || "")) notifyDownload(this.id);
     });
     // panels change on upload, on runs and on page switches; a light poll is enough
-    setInterval(function () { previewFirst(); addLearnTabs(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); addPublicationCard(); }, 1000);
-    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addLearnTabs(); addSourceLink(); addPublicationCard(); });
+    setInterval(function () { previewFirst(); addLearnTabs(); markEmpty(); tagCards(); buildDrawer(); addSourceLink(); addTutorialsLink(); watchHeader(); addPublicationCard(); }, 1000);
+    $(document).on("flexdashboard:layoutcomplete", function () { previewFirst(); addLearnTabs(); addSourceLink(); addTutorialsLink(); watchHeader(); addPublicationCard(); });
     $(document).on("shown.bs.tab", ".epx-learn-tab a", function () {
       var pane = document.getElementById((this.getAttribute("href") || "").slice(1));
       if (pane) showLearn(pane);

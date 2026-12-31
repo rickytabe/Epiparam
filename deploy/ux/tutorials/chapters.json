@@ -1,0 +1,34 @@
+[
+ {
+  "title": "Welcome",
+  "start": 0.0
+ },
+ {
+  "title": "Incubation period (MLE)",
+  "start": 37.9
+ },
+ {
+  "title": "Incubation period (Bayesian)",
+  "start": 99.63
+ },
+ {
+  "title": "Serial interval (MLE)",
+  "start": 163.97
+ },
+ {
+  "title": "Serial interval (Bayesian)",
+  "start": 209.97
+ },
+ {
+  "title": "Effective reproduction number (Rt)",
+  "start": 256.17
+ },
+ {
+  "title": "Dispersion parameter (k) and Re",
+  "start": 303.7
+ },
+ {
+  "title": "Save and learn more",
+  "start": 350.77
+ }
+]

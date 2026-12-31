@@ -4092,7 +4092,7 @@ selectInput(inputId = "cluster_kr", label = "Select cluster:",
             choices = c("All"), selected = "All")
 hr()
 valueBox(
-  value = tags$h6("Note: Superspreading event is an event in which an infectious disease is spread much more than usual. Superspreader: An unusually contagious individual infected with a disease. The superspreading potential is estimated through the $R_t$ (Effective Reproduction number) and Kappa (variation in individual infectiousness).", 
+  value = tags$h6("Note: Superspreading event is an event in which an infectious disease is spread much more than usual. Superspreader: An unusually contagious individual infected with a disease. The superspreading potential is estimated through the Rt (Effective Reproduction number) and Kappa (variation in individual infectiousness).", 
                   style = "text-align: justify; font-family: var(--epiparam-font); font-size: 16px; color: white;"),
   color = "#FFFFFF"
 )
