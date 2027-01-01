@@ -642,7 +642,9 @@
   function playFrom(video, start) {
     wantedStart = start;
     if (wholeVideo && !video.readyState) return; // still loading: it starts at wantedStart
+    var chosen = guideUrl;
     var go = function () {
+      if (chosen !== guideUrl) return; // the other voice was chosen while this one was loading
       video.currentTime = wantedStart;
       video.play().catch(function () {});
       if (wholeVideo || wantedStart < 1) return;
@@ -711,6 +713,13 @@
         list.appendChild(b);
       });
     }
+    // both lists are loaded at once, so a part chosen right after changing the voice never uses the other video's times
+    var lists = {};
+    function chaptersOf(name) {
+      return lists[name] = lists[name] || fetch(TUTO_BASE + "chapters" + name + ".json" + TUTO_V).then(function (r) { return r.json(); })
+        .catch(function () { lists[name] = null; return []; });
+    }
+    chaptersOf(""); chaptersOf("_ko");
     // guide.* is the video with the English voice, guide_ko.* the one with the Korean voice
     function chooseVoice(voice) {
       var name = voice === "ko" ? "_ko" : "", url = TUTO_BASE + "guide" + name + ".mp4" + TUTO_V;
@@ -720,8 +729,8 @@
       video.poster = TUTO_BASE + "guide" + name + ".jpg" + TUTO_V;
       video.src = url;
       [].forEach.call(tuto.querySelectorAll("[data-voice]"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-voice") === voice)); });
-      fetch(TUTO_BASE + "chapters" + name + ".json" + TUTO_V).then(function (r) { return r.json(); })
-        .then(function (found) { if (url === guideUrl) showChapters(found); }).catch(function () {});
+      showChapters([]);
+      chaptersOf(name).then(function (found) { if (url === guideUrl) showChapters(found); });
     }
     tuto.querySelector(".epx-tuto-voices").addEventListener("click", function (e) {
       var b = e.target.closest("[data-voice]");
