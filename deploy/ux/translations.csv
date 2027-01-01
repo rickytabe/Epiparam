@@ -217,6 +217,7 @@ Superspreading: the dispersion parameter k,Supercontamination : le paramètre de
 "R<sub>t</sub> is the average number of people that one case infects at a given time. Above 1, each case leads to more than one new case and the epidemic grows; below 1, it shrinks.","R<sub>t</sub> est le nombre moyen de personnes qu'un cas infecte à un moment donné. Au-dessus de 1, chaque cas entraîne plus d'un nouveau cas et l'épidémie progresse ; en dessous de 1, elle recule.","R<sub>t</sub>는 특정 시점에 한 사례가 감염시키는 평균 인원입니다. 1보다 크면 한 사례가 새 사례를 한 명 넘게 만들어 유행이 커지고, 1보다 작으면 줄어듭니다.",Learn tab: write-ups
 "Follow how R<sub>t</sub> moves over time, and above all when it crosses 1: that is when control measures start, or stop, working.","Suivez l'évolution de R<sub>t</sub> au cours du temps, et surtout le moment où il franchit 1 : c'est là que les mesures de contrôle commencent, ou cessent, de faire effet.","R<sub>t</sub>가 시간에 따라 어떻게 움직이는지, 특히 1을 넘나드는 시점을 살펴보세요. 그때가 방역 조치가 효과를 내기 시작하거나 잃는 때입니다.",Learn tab: write-ups
 Tutorials,Tutoriels,사용법 안내,Tutorials window
+Back to EpiParam,Retour à EpiParam,EpiParam으로 돌아가기,Tutorials window
 Animated step-by-step guide,"Guide animé, étape par étape",단계별 애니메이션 안내,Tutorials window
 With subtitles. Choose a part to go straight to it.,"Avec sous-titres. Choisissez une partie pour y aller directement.","자막이 있습니다. 원하는 부분을 누르면 바로 이동합니다.",Tutorials window
 English voice,Voix en anglais,영어 음성,Tutorials window

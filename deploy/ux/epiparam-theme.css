@@ -272,7 +272,7 @@ table.dataTable tbody tr:hover { background: #F5F8FF !important; }
 /* Korean wraps between words, not inside them */
 html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
 
-/* ---- Tutorials (button in the top bar and its window; epiparam-ux.js) ------------- */
+/* ---- Tutorials (button in the top bar and its full page; epiparam-ux.js) ------------- */
 .epx-tuto-link { display: flex; align-items: center; }
 .epx-tuto-link button {
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap;
@@ -283,28 +283,36 @@ html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
 .epx-tuto-link button:hover { background: rgba(255, 255, 255, .26); }
 .epx-tuto-link button:focus-visible, .epx-tuto button:focus-visible, .epx-tuto a:focus-visible { outline: 2px solid var(--ep-cyan); outline-offset: 2px; }
 body.epx-tuto-open { overflow: hidden; }
-.epx-tuto { display: none; position: fixed; inset: 0; z-index: 5000; padding: 24px; background: rgba(10, 26, 63, .62); align-items: center; justify-content: center; }
-.epx-tuto.open { display: flex; }
+.epx-tuto { display: none; position: fixed; inset: 0; z-index: 5000; background: var(--ep-bg, #F5F8FE); }
+.epx-tuto.open { display: block; }
 .epx-tuto-box {
-  display: flex; flex-direction: column; width: min(1180px, 100%); max-height: 100%; outline: 0; overflow: hidden;
-  border-radius: 18px; background: var(--ep-bg, #F5F8FE); color: var(--ep-ink);
-  font: 400 15px/1.5 Jost, "Segoe UI", Roboto, Arial, sans-serif; box-shadow: 0 24px 70px rgba(10, 26, 63, .4);
+  display: flex; flex-direction: column; height: 100%; outline: 0; color: var(--ep-ink);
+  font: 400 15px/1.5 Jost, "Segoe UI", Roboto, Arial, sans-serif;
 }
-.epx-tuto-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 14px 24px; color: #fff; background: linear-gradient(90deg, #0A1A3F, #2563EB); }
-.epx-tuto-head h2 { margin: 0; font: 600 22px/1.2 Jost, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
-.epx-tuto-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
-.epx-tuto-close:hover { background: rgba(255, 255, 255, .16); }
-.epx-tuto-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; padding: 18px; overflow-y: auto; }
+.epx-tuto-head { flex: 0 0 auto; display: flex; align-items: center; gap: 20px; min-height: 64px; padding: 8px 24px; color: #fff; background: linear-gradient(90deg, #0A1A3F, #2563EB); }
+.epx-tuto-head h2 { margin: 0; font: 600 24px/1.2 Jost, "Segoe UI", Roboto, Arial, sans-serif; color: #fff; }
+.epx-tuto-back {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px 8px 14px; cursor: pointer; white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff;
+  font: 500 15px/1.2 Jost, "Segoe UI", Roboto, Arial, sans-serif; transition: background .2s;
+}
+.epx-tuto-back:hover { background: rgba(255, 255, 255, .26); }
+.epx-tuto-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* as wide as lets the whole video fit between the page's header and the bottom of the screen */
+.epx-tuto-body { max-width: max(1000px, calc((100vh - 200px) * 16 / 9 + 406px)); margin: 0 auto; padding: 20px 24px 28px; }
+.epx-tuto-guide { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px 18px; align-items: start; }
+.epx-tuto-intro { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
 .epx-tuto section { padding: 18px 20px; border-radius: 14px; background: #fff; border: 1px solid var(--ep-line); }
-.epx-tuto-side { display: flex; flex-direction: column; gap: 18px; }
+.epx-tuto-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
 .epx-tuto h3 { margin: 0 0 4px; font: 600 17px/1.3 Jost, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ep-blue-800); }
 .epx-tuto section p { margin: 0 0 14px; color: var(--ep-muted); }
-.epx-tuto video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 47vh; border-radius: 10px; background: #0A1A3F; }
-.epx-tuto-voices { display: inline-flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 12px; background: #E6EEFB; }
+.epx-tuto section .epx-tuto-intro p { margin: 0; }
+.epx-tuto video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #0A1A3F; }
+.epx-tuto-voices { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #E6EEFB; }
 .epx-tuto-voices button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 9px; background: transparent; color: var(--ep-blue-800); font: 500 15px/1.2 Jost, "Segoe UI", Roboto, Arial, sans-serif; cursor: pointer; }
 .epx-tuto-voices button:hover { background: rgba(255, 255, 255, .6); }
 .epx-tuto-voices button[aria-pressed="true"] { background: var(--ep-blue-600); color: #fff; }
-.epx-tuto-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; margin-top: 14px; }
+.epx-tuto-chapters { display: grid; gap: 8px; }
 .epx-tuto-chapters button {
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; text-align: left; cursor: pointer;
   border: 1px solid var(--ep-line); border-radius: 10px; background: #fff; color: var(--ep-ink); font: 400 14px/1.25 Jost, "Segoe UI", Roboto, Arial, sans-serif;
@@ -321,15 +329,18 @@ body.epx-tuto-open { overflow: hidden; }
 .epx-tuto a.epx-tuto-alt:hover { background: #EEF3FC; }
 .epx-tuto a.epx-tuto-alt + a { margin-top: 10px; }
 @media (max-width: 991.98px) {
-  .epx-tuto { padding: 0; }
-  .epx-tuto-box { height: 100%; border-radius: 0; }
-  .epx-tuto-body { grid-template-columns: minmax(0, 1fr); padding: 12px; gap: 12px; }
-  .epx-tuto-side { gap: 12px; }
+  .epx-tuto-body { padding: 12px; }
+  .epx-tuto-guide { grid-template-columns: minmax(0, 1fr); }
+  .epx-tuto-chapters { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+  .epx-tuto-side { gap: 12px; margin-top: 12px; }
 }
 @media (max-width: 767.98px) {
   .epx-tuto-link { display: block; margin: 2px 0; }
   .epx-tuto-link button { width: 100%; min-height: 44px; padding: 11px 16px; border-radius: 10px; font-size: 15px; }
   .epx-tuto section { padding: 14px; }
+  .epx-tuto-head { gap: 12px; padding: 8px 12px; }
+  .epx-tuto-head h2 { font-size: 20px; }
+  .epx-tuto-side { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Header: the logo sits above the input panel and the six window titles start where the

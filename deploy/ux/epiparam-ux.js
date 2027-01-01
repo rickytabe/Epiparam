@@ -591,6 +591,7 @@
   var TUTO_BASE = ((ME && ME.src) || "epiparam-ux/epiparam-ux.js").replace(/epiparam-ux\.js.*$/, "tutorials/");
   var TUTO_V = (/\?.*$/.exec((ME && ME.src) || "") || [""])[0];
   var PLAY = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/></svg>';
+  var BACK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>';
   var DOWN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>';
   var tuto, tutoFrom;
 
@@ -646,7 +647,7 @@
     var go = function () {
       if (chosen !== guideUrl) return; // the other voice was chosen while this one was loading
       video.currentTime = wantedStart;
-      video.play().catch(function () {});
+      if (tuto.classList.contains("open")) video.play().catch(function () {}); // not if the page was left while loading
       if (wholeVideo || wantedStart < 1) return;
       // without that support the browser quietly goes back to the beginning
       setTimeout(function () {
@@ -671,10 +672,10 @@
     tuto.setAttribute("aria-modal", "true");
     tuto.setAttribute("aria-labelledby", "epx-tuto-title");
     tuto.innerHTML = '<div class="epx-tuto-box" tabindex="-1">' +
-      '<div class="epx-tuto-head"><h2 id="epx-tuto-title">Tutorials</h2><button type="button" class="epx-tuto-close" aria-label="Close">&times;</button></div>' +
-      '<div class="epx-tuto-body">' +
-        '<section class="epx-tuto-guide"><h3>Animated step-by-step guide</h3><p>With subtitles. Choose a part to go straight to it.</p>' +
-          '<div class="epx-tuto-voices"><button type="button" data-voice="en">English voice</button><button type="button" data-voice="ko">Korean voice</button></div>' +
+      '<div class="epx-tuto-head"><button type="button" class="epx-tuto-back">' + BACK + '<span>Back to EpiParam</span></button><h2 id="epx-tuto-title">Tutorials</h2></div>' +
+      '<div class="epx-tuto-scroll"><div class="epx-tuto-body">' +
+        '<section class="epx-tuto-guide"><div class="epx-tuto-intro"><div><h3>Animated step-by-step guide</h3><p>With subtitles. Choose a part to go straight to it.</p></div>' +
+          '<div class="epx-tuto-voices"><button type="button" data-voice="en">English voice</button><button type="button" data-voice="ko">Korean voice</button></div></div>' +
           '<video controls playsinline preload="none"></video>' +
           '<div class="epx-tuto-chapters"></div></section>' +
         '<div class="epx-tuto-side">' +
@@ -683,15 +684,15 @@
           '<section><h3>EpiParam guidelines</h3><p>Step-by-step slides (PowerPoint) to read or print.</p>' +
             '<a class="epx-tuto-btn epx-tuto-alt" download href="' + TUTO_BASE + 'EpiParam_guidelines_English.pptx">' + DOWN + '<span>English version</span></a>' +
             '<a class="epx-tuto-btn epx-tuto-alt" download href="' + TUTO_BASE + 'EpiParam_guidelines_Korean.pptx">' + DOWN + '<span>Korean version</span></a></section>' +
-        '</div></div></div>';
+        '</div></div></div></div>';
     document.body.appendChild(tuto);
     var video = tuto.querySelector("video"), list = tuto.querySelector(".epx-tuto-chapters");
-    tuto.addEventListener("click", function (e) { if (e.target === tuto || e.target.closest(".epx-tuto-close")) closeTutorials(); });
+    tuto.addEventListener("click", function (e) { if (e.target.closest(".epx-tuto-back")) closeTutorials(); });
     document.addEventListener("keydown", function (e) {
       if (!tuto.classList.contains("open")) return;
       if (e.key === "Escape" && !document.fullscreenElement) closeTutorials();
       if (e.key !== "Tab") return;
-      // keep the keyboard inside the window while it is open
+      // keep the keyboard on this page while it covers the app
       var f = [].slice.call(tuto.querySelectorAll("button, a[href], video")), a = document.activeElement;
       if (e.shiftKey && (a === f[0] || !tuto.contains(a))) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && (a === f[f.length - 1] || !tuto.contains(a))) { e.preventDefault(); f[0].focus(); }
@@ -741,20 +742,38 @@
     voiceOfPage();
     if (window.jQuery) window.jQuery(document).on("epx:lang", function () { if (!video.currentTime) voiceOfPage(); });
   }
+  // Tutorials is a full page over the app, so the data and results stay as they were. It has
+  // its own step in the browser history: the browser's Back button returns to the app.
+  function inTutoStep() { return !!(history.state && history.state.epxTuto); }
   function openTutorials(e) {
     if (e) e.preventDefault();
+    if (!inTutoStep()) history.pushState({ epxTuto: true }, "", location.href);
+    showTutorials();
+  }
+  function closeTutorials() {
+    if (inTutoStep()) history.back(); // hideTutorials() follows, from popstate
+    else hideTutorials();
+  }
+  function showTutorials() {
     if (!tuto) buildTutorials();
+    if (tuto.classList.contains("open")) return;
     tutoFrom = document.activeElement;
     tuto.classList.add("open");
     document.body.classList.add("epx-tuto-open");
     tuto.querySelector(".epx-tuto-box").focus();
   }
-  function closeTutorials() {
+  function hideTutorials() {
     tuto.classList.remove("open");
     document.body.classList.remove("epx-tuto-open");
     tuto.querySelector("video").pause();
     if (tutoFrom && tutoFrom.focus) tutoFrom.focus();
   }
+  window.addEventListener("popstate", function (e) {
+    var open = !!tuto && tuto.classList.contains("open");
+    if (open === inTutoStep()) return;
+    e.stopImmediatePropagation(); // flexdashboard would change the app's window
+    if (open) hideTutorials(); else showTutorials();
+  }, true);
   function addTutorialsLink() {
     var lang = document.querySelector(".navbar .epx-lang");
     if (!lang || document.querySelector(".epx-tuto-link")) return;
@@ -762,6 +781,7 @@
     li.innerHTML = '<button type="button">' + PLAY + "<span>Tutorials</span></button>";
     li.firstChild.addEventListener("click", openTutorials);
     lang.parentNode.insertBefore(li, lang);
+    if (inTutoStep()) showTutorials(); // the page was reloaded while it was open
   }
 
   function hook() {
